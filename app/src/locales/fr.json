@@ -1634,5 +1634,13 @@
   "No connected networks found.": "Aucun réseau connecté trouvé.",
   "Connected a network just now?": "Vous venez de connecter un réseau ?",
   "Refresh": "Actualiser",
-  "{size} so far": "{size} jusqu'ici"
+  "{size} so far": "{size} jusqu'ici",
+  "Measuring…": "Mesure…",
+  "Failed: {error}": "Échec : {error}",
+  "Speed test": "Test de débit",
+  "Test each network": "Tester chaque réseau",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Télécharge un fichier de test depuis Cloudflare pendant quelques secondes par chaque réseau seul, puis par plusieurs ensemble. Sur données mobiles, cela peut consommer quelques centaines de Mo.",
+  "Test speed": "Tester le débit",
+  "Together": "Ensemble",
+  "{speed} one by one, added up": "{speed} un par un, additionnés"
 }

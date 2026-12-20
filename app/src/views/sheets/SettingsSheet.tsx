@@ -10,7 +10,7 @@ import { Icon, type IconName } from "../../design/icons";
 import { type DeepPartial, patchSettings } from "../../lib/actions";
 import { api, type HfContext, type IntegrationStatus, type ToolStatus } from "../../lib/api";
 import { inkOn, parseHex, setCustomAccent } from "../../lib/color";
-import { formatAgo, formatDate, formatScheduleDateTime } from "../../lib/format";
+import { formatAgo, formatDate, formatScheduleDateTime, formatSpeed } from "../../lib/format";
 import { getLanguage, getLocale, LANGUAGES, t, tk } from "../../lib/i18n";
 import { needsRepair } from "../../lib/integration";
 import { neverOpens, normalizeType } from "../../lib/openTypes";
@@ -18,7 +18,7 @@ import { DISCORD_URL, openUrl, REPO_URL } from "../../lib/links";
 import { categoryIcon, displayName } from "../../lib/present";
 import { COMPLETE_SOUNDS, SOUND_FILE_EXTENSIONS } from "../../lib/sounds";
 import { playSound, useApp } from "../../lib/store";
-import type { Calendar, NetworkInfo, NetworkKind, Settings } from "../../lib/types";
+import type { Calendar, NetworkInfo, NetworkKind, Settings, SpeedTestResult } from "../../lib/types";
 import { attempt, toast, useUi } from "../../lib/ui";
 import { copyText, pickFile, pickFolder, pickSavePath } from "../../lib/win";
 import { scheduleSummary } from "./SchedulerSheet";
@@ -1740,11 +1740,20 @@ const NETWORK_KINDS: Record<NetworkKind, string> = {
   other: tk("Other"),
 };
 
+/** "48.2 Mbit/s (6.0 MB/s)": speed tests speak bits, downloads speak bytes. */
+function speedText(bps: number): string {
+  return `${((bps * 8) / 1e6).toFixed(1)} Mbit/s (${formatSpeed(bps)})`;
+}
+
 /** Settings › Multiple networks: spread a download's connections over several connections
  *  (Wi-Fi, Ethernet, a tethered phone) so their speeds add up. */
 function NetworksSection({ s }: { s: Settings }) {
   const [list, setList] = useState<NetworkInfo[] | null>(null);
   const [failed, setFailed] = useState(false);
+  /** Speed test: each network alone (by id), then the chosen ones together. */
+  const [alone, setAlone] = useState<Record<string, SpeedTestResult | "testing">>({});
+  const [together, setTogether] = useState<SpeedTestResult | "testing" | null>(null);
+  const [testing, setTesting] = useState(false);
   const refresh = () => {
     setFailed(false);
     api.listNetworks().then(setList, () => {
@@ -1754,10 +1763,32 @@ function NetworksSection({ s }: { s: Settings }) {
   };
   useEffect(refresh, []);
   const selected = s.networks.selected;
-  const connected = list?.filter((n) => selected.includes(n.id)).length ?? 0;
+  const chosen = list?.filter((n) => selected.includes(n.id)) ?? [];
+  const connected = chosen.length;
   const setPicked = (id: string, on: boolean) =>
     save({ networks: { selected: on ? [...selected.filter((x) => x !== id), id] : selected.filter((x) => x !== id) } });
   const proxied = s.proxy.mode === "http" || s.proxy.mode === "socks5";
+  const failure = (e: unknown): SpeedTestResult => ({ speed: 0, networks: [], seconds: 0, error: String(e) });
+  const runTest = async () => {
+    if (!list?.length || testing) return;
+    setTesting(true);
+    setAlone({});
+    setTogether(null);
+    for (const n of list) {
+      setAlone((r) => ({ ...r, [n.id]: "testing" }));
+      const result = await api.testNetworkSpeed([n.id]).catch(failure);
+      setAlone((r) => ({ ...r, [n.id]: result }));
+    }
+    const group = (chosen.length >= 2 ? chosen : list).map((n) => n.id);
+    if (group.length >= 2) {
+      setTogether("testing");
+      setTogether(await api.testNetworkSpeed(group).catch(failure));
+    }
+    setTesting(false);
+  };
+  const resultText = (r: SpeedTestResult | "testing" | undefined | null) =>
+    r === "testing" ? t("Measuring…") : !r ? null : r.error && !r.speed ? t("Failed: {error}", { error: r.error }) : speedText(r.speed);
+  const sumAlone = Object.values(alone).reduce((a, r) => a + (r !== "testing" ? r.speed : 0), 0);
   return (
     <>
       <Group>
@@ -1776,17 +1807,45 @@ function NetworksSection({ s }: { s: Settings }) {
         ) : list.length === 0 ? (
           <Row title={<span className="hint">{failed ? t("The networks could not be listed.") : t("No connected networks found.")}</span>} />
         ) : (
-          list.map((n) => (
-            <Row key={n.id} title={n.name} hint={[t(NETWORK_KINDS[n.kind] ?? NETWORK_KINDS.other), ...n.addresses].join(" · ")}>
-              <Switch checked={selected.includes(n.id)} onChange={(v) => setPicked(n.id, v)} label={n.name} disabled={!s.networks.enabled} />
-            </Row>
-          ))
+          list.map((n) => {
+            const result = resultText(alone[n.id]);
+            return (
+              <Row key={n.id} title={n.name} hint={[t(NETWORK_KINDS[n.kind] ?? NETWORK_KINDS.other), ...n.addresses, ...(result ? [result] : [])].join(" · ")}>
+                <Switch checked={selected.includes(n.id)} onChange={(v) => setPicked(n.id, v)} label={n.name} disabled={!s.networks.enabled} />
+              </Row>
+            );
+          })
         )}
         <Row title={t("Connected a network just now?")}>
-          <button type="button" className="btn btn--sm" onClick={refresh}>
+          <button type="button" className="btn btn--sm" onClick={refresh} disabled={testing}>
             {t("Refresh")}
           </button>
         </Row>
+      </Group>
+      <Group title={t("Speed test")}>
+        <Row
+          title={t("Test each network")}
+          hint={t("Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.")}
+        >
+          <button type="button" className="btn btn--sm" onClick={() => void runTest()} disabled={testing || !list?.length}>
+            {testing ? t("Measuring…") : t("Test speed")}
+          </button>
+        </Row>
+        {together && (
+          <Row
+            title={t("Together")}
+            hint={
+              together === "testing"
+                ? t("Measuring…")
+                : [resultText(together), sumAlone ? t("{speed} one by one, added up", { speed: speedText(sumAlone) }) : null].filter(Boolean).join(" · ")
+            }
+          />
+        )}
+        {together && together !== "testing" && together.networks.length > 1 && (
+          <Row
+            title={<span className="hint">{together.networks.map((n) => `${list?.find((l) => l.id === n.id)?.name ?? n.name}: ${speedText(n.speed)}`).join(" · ")}</span>}
+          />
+        )}
       </Group>
     </>
   );

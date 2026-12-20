@@ -1586,5 +1586,13 @@
   "No connected networks found.": "Tidak ada jaringan terhubung.",
   "Connected a network just now?": "Baru saja menghubungkan jaringan?",
   "Refresh": "Segarkan",
-  "{size} so far": "{size} sejauh ini"
+  "{size} so far": "{size} sejauh ini",
+  "Measuring…": "Mengukur…",
+  "Failed: {error}": "Gagal: {error}",
+  "Speed test": "Tes kecepatan",
+  "Test each network": "Uji tiap jaringan",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Mengunduh berkas uji dari Cloudflare selama beberapa detik melalui tiap jaringan sendiri, lalu beberapa sekaligus. Di data seluler ini bisa memakai beberapa ratus MB.",
+  "Test speed": "Uji kecepatan",
+  "Together": "Bersama",
+  "{speed} one by one, added up": "{speed} satu per satu, dijumlahkan"
 }

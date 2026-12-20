@@ -15,6 +15,10 @@ mod bridge;
 mod platform;
 mod pool;
 mod proxy;
+mod speedtest;
+
+pub(crate) use speedtest::run as speedtest_run;
+pub use speedtest::{NetworkSpeed, SpeedTestReport, SpeedTestSpec};
 
 use std::net::IpAddr;
 

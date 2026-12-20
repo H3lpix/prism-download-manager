@@ -255,6 +255,7 @@ fn main() {
             commands::bootstrap,
             commands::update_settings,
             commands::list_networks,
+            commands::test_network_speed,
             commands::toggle_speed_limiter,
             commands::add_url,
             commands::get_capture,

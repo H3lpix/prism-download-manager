@@ -1610,5 +1610,13 @@
   "No connected networks found.": "কোনো সংযুক্ত নেটওয়ার্ক পাওয়া যায়নি।",
   "Connected a network just now?": "এইমাত্র কোনো নেটওয়ার্ক যুক্ত করলেন?",
   "Refresh": "রিফ্রেশ",
-  "{size} so far": "এ পর্যন্ত {size}"
+  "{size} so far": "এ পর্যন্ত {size}",
+  "Measuring…": "মাপা হচ্ছে…",
+  "Failed: {error}": "ব্যর্থ: {error}",
+  "Speed test": "স্পিড টেস্ট",
+  "Test each network": "প্রতিটি নেটওয়ার্ক পরীক্ষা করুন",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "কয়েক সেকেন্ড ধরে Cloudflare থেকে একটি টেস্ট ফাইল প্রতিটি নেটওয়ার্কে আলাদাভাবে, তারপর কয়েকটি একসঙ্গে ডাউনলোড করে। মোবাইল ডেটায় এতে কয়েকশো MB খরচ হতে পারে।",
+  "Test speed": "স্পিড টেস্ট করুন",
+  "Together": "একসঙ্গে",
+  "{speed} one by one, added up": "{speed} একে একে, যোগফল"
 }

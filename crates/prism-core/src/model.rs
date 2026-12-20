@@ -263,6 +263,47 @@ impl From<&prism_engine::NetworkView> for NetworkUsage {
     }
 }
 
+/// A network's measured speed (Settings › Multiple networks › Test speed).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NetworkSpeedResult {
+    pub id: String,
+    pub name: String,
+    /// Bytes per second.
+    pub speed: u64,
+}
+
+/// One speed test: one network alone, or several together.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SpeedTestResult {
+    /// Bytes per second of all the tested networks together.
+    pub speed: u64,
+    pub networks: Vec<NetworkSpeedResult>,
+    pub seconds: f64,
+    /// Why nothing arrived, when nothing did.
+    pub error: Option<String>,
+}
+
+impl From<prism_engine::SpeedTestReport> for SpeedTestResult {
+    fn from(r: prism_engine::SpeedTestReport) -> Self {
+        Self {
+            speed: r.bytes_per_sec,
+            networks: r
+                .networks
+                .into_iter()
+                .map(|n| NetworkSpeedResult {
+                    id: n.id,
+                    name: n.name,
+                    speed: n.bytes_per_sec,
+                })
+                .collect(),
+            seconds: r.seconds,
+            error: r.error,
+        }
+    }
+}
+
 /// Segment layout for the details window visualization.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]

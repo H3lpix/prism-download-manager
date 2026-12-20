@@ -1586,5 +1586,13 @@
   "No connected networks found.": "Không tìm thấy mạng nào đang kết nối.",
   "Connected a network just now?": "Vừa kết nối một mạng?",
   "Refresh": "Làm mới",
-  "{size} so far": "{size} đến nay"
+  "{size} so far": "{size} đến nay",
+  "Measuring…": "Đang đo…",
+  "Failed: {error}": "Thất bại: {error}",
+  "Speed test": "Kiểm tra tốc độ",
+  "Test each network": "Kiểm tra từng mạng",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Tải tệp thử từ Cloudflare trong vài giây qua từng mạng riêng, rồi qua nhiều mạng cùng lúc. Trên dữ liệu di động có thể tốn vài trăm MB.",
+  "Test speed": "Kiểm tra tốc độ",
+  "Together": "Cùng lúc",
+  "{speed} one by one, added up": "{speed} từng mạng, cộng lại"
 }

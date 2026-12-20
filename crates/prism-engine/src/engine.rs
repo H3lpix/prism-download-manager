@@ -171,6 +171,27 @@ impl Engine {
             .map_err(|e| EngineError::network(format!("cannot list network interfaces: {e}")))
     }
 
+    /// Measures what `networks` deliver together (interface ids; empty: the system's default
+    /// route), downloading `spec.url` for `spec.duration`. Proxies are not used: the point is
+    /// the networks themselves.
+    pub async fn speed_test(
+        &self,
+        networks: &[String],
+        spec: crate::SpeedTestSpec,
+    ) -> Result<crate::SpeedTestReport, EngineError> {
+        let mut available = self.networks()?;
+        let mut chosen = Vec::new();
+        for id in networks {
+            let Some(i) = available.iter().position(|n| &n.id == id) else {
+                return Err(EngineError::network(format!(
+                    "the network {id} is not connected"
+                )));
+            };
+            chosen.push(available.swap_remove(i));
+        }
+        crate::net::speedtest_run(chosen, spec, self.inner.tls()?).await
+    }
+
     /// Sends the first request of `req` (HTTP: `GET Range: bytes=0-…`; FTP: `SIZE`) and
     /// returns what the server reports, without creating any file.
     pub async fn probe(&self, req: &DownloadRequest) -> Result<ProbeInfo, EngineError> {

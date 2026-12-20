@@ -1610,5 +1610,13 @@
   "No connected networks found.": "Δεν βρέθηκαν συνδεδεμένα δίκτυα.",
   "Connected a network just now?": "Μόλις συνδέσατε ένα δίκτυο;",
   "Refresh": "Ανανέωση",
-  "{size} so far": "{size} μέχρι τώρα"
+  "{size} so far": "{size} μέχρι τώρα",
+  "Measuring…": "Μέτρηση…",
+  "Failed: {error}": "Απέτυχε: {error}",
+  "Speed test": "Τεστ ταχύτητας",
+  "Test each network": "Δοκιμή κάθε δικτύου",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Κατεβάζει για λίγα δευτερόλεπτα ένα δοκιμαστικό αρχείο από το Cloudflare μέσω κάθε δικτύου χωριστά και μετά μέσω πολλών μαζί. Με δεδομένα κινητής μπορεί να καταναλώσει μερικές εκατοντάδες MB.",
+  "Test speed": "Τεστ ταχύτητας",
+  "Together": "Μαζί",
+  "{speed} one by one, added up": "{speed} ένα-ένα, αθροιστικά"
 }

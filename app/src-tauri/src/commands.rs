@@ -42,6 +42,15 @@ pub async fn list_networks(core: State<'_, Core>) -> CmdResult<Vec<NetworkInfo>>
     core.networks().map_err(err)
 }
 
+/// Measures the given networks together (empty: the default route).
+#[tauri::command]
+pub async fn test_network_speed(
+    core: State<'_, Core>,
+    networks: Vec<String>,
+) -> CmdResult<SpeedTestResult> {
+    core.speed_test(&networks).await.map_err(err)
+}
+
 #[tauri::command]
 pub async fn toggle_speed_limiter(core: State<'_, Core>, app: AppHandle) -> CmdResult<bool> {
     let on = core.toggle_speed_limiter().map_err(err)?;

@@ -47,6 +47,11 @@ use tokio::sync::{broadcast, mpsc};
 /// Number of speed samples kept per item for the details graph (1 sample / 500 ms).
 const SPEED_HISTORY: usize = 240;
 
+/// A large file served fast from nearby (Cloudflare's speed test), for Test speed.
+const SPEED_TEST_URL: &str = "https://speed.cloudflare.com/__down?bytes=250000000";
+/// Seconds one speed test runs, the first second not counted.
+const SPEED_TEST_SECS: u64 = 7;
+
 pub struct CoreOptions {
     pub data_dir: PathBuf,
     /// Start the browser IPC server (disabled in tests).
@@ -405,6 +410,24 @@ impl Core {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    /// Measures what `networks` deliver together (empty: the default route) by downloading a
+    /// test file from Cloudflare's speed test for a few seconds.
+    pub async fn speed_test(&self, networks: &[String]) -> Result<crate::model::SpeedTestResult> {
+        let settings = self.settings();
+        let user_agent = if settings.connection.user_agent.trim().is_empty() {
+            crate::DEFAULT_USER_AGENT.to_string()
+        } else {
+            settings.connection.user_agent.clone()
+        };
+        let spec = prism_engine::SpeedTestSpec {
+            url: prism_engine::Url::parse(SPEED_TEST_URL).expect("speed test url"),
+            duration: std::time::Duration::from_secs(SPEED_TEST_SECS),
+            streams_per_network: 4,
+            user_agent,
+        };
+        Ok(self.0.engine.speed_test(networks, spec).await?.into())
     }
 
     pub fn active_count(&self) -> usize {

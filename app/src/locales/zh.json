@@ -1586,5 +1586,13 @@
   "No connected networks found.": "未找到已连接的网络。",
   "Connected a network just now?": "刚连接了网络？",
   "Refresh": "刷新",
-  "{size} so far": "已下载 {size}"
+  "{size} so far": "已下载 {size}",
+  "Measuring…": "正在测量…",
+  "Failed: {error}": "失败：{error}",
+  "Speed test": "测速",
+  "Test each network": "逐个测试网络",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "通过每个网络单独、再通过多个网络一起，从 Cloudflare 下载测试文件几秒钟。使用移动数据时可能消耗几百 MB。",
+  "Test speed": "测试速度",
+  "Together": "合并",
+  "{speed} one by one, added up": "{speed}（逐个测试相加）"
 }

@@ -15,6 +15,7 @@ import type {
   GrabberProject,
   ItemDetails,
   NetworkInfo,
+  SpeedTestResult,
   Queue,
   Settings,
   Statistics,
@@ -190,6 +191,7 @@ export const api = {
   updateSettings: (patch: unknown) => invoke<Settings>("update_settings", { patch }),
   toggleSpeedLimiter: () => invoke<boolean>("toggle_speed_limiter"),
   listNetworks: () => invoke<NetworkInfo[]>("list_networks"),
+  testNetworkSpeed: (networks: string[]) => invoke<SpeedTestResult>("test_network_speed", { networks }),
 
   addUrl: (args: { url: string; referer?: string; username?: string; password?: string; fileName?: string }) =>
     invoke<CaptureInfo>("add_url", { args }),

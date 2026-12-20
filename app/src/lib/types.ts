@@ -114,6 +114,16 @@ export interface NetworkInfo {
   addresses: string[];
 }
 
+/** One speed test: one network alone, or several together (Settings › Multiple networks). */
+export interface SpeedTestResult {
+  /** Bytes per second of all tested networks together. */
+  speed: number;
+  networks: { id: string; name: string; speed: number }[];
+  seconds: number;
+  /** Why nothing arrived, when nothing did. */
+  error?: string | null;
+}
+
 /** What one network delivered to a running download. */
 export interface NetworkUsage {
   id: string;

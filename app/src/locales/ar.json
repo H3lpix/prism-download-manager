@@ -1706,5 +1706,13 @@
   "No connected networks found.": "لم يُعثر على شبكات متصلة.",
   "Connected a network just now?": "هل وصلت شبكة للتو؟",
   "Refresh": "تحديث",
-  "{size} so far": "{size} حتى الآن"
+  "{size} so far": "{size} حتى الآن",
+  "Measuring…": "جارٍ القياس…",
+  "Failed: {error}": "فشل: {error}",
+  "Speed test": "اختبار السرعة",
+  "Test each network": "اختبار كل شبكة",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "ينزّل ملف اختبار من Cloudflare لبضع ثوانٍ عبر كل شبكة وحدها ثم عبر عدة شبكات معًا. على بيانات الجوال قد يستهلك بضع مئات من الميغابايت.",
+  "Test speed": "اختبر السرعة",
+  "Together": "معًا",
+  "{speed} one by one, added up": "{speed} كلٌّ على حدة، مجموعًا"
 }

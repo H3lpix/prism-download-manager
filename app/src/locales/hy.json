@@ -1610,5 +1610,13 @@
   "No connected networks found.": "Միացված ցանցեր չեն գտնվել։",
   "Connected a network just now?": "Հենց նոր ցա՞նց միացրիք",
   "Refresh": "Թարմացնել",
-  "{size} so far": "մինչ այժմ {size}"
+  "{size} so far": "մինչ այժմ {size}",
+  "Measuring…": "Չափվում է…",
+  "Failed: {error}": "Ձախողվեց՝ {error}",
+  "Speed test": "Արագության թեստ",
+  "Test each network": "Ստուգել յուրաքանչյուր ցանց",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Մի քանի վայրկյան Cloudflare-ից ներբեռնում է թեստային ֆայլ յուրաքանչյուր ցանցով առանձին, հետո մի քանիսով միասին։ Բջջային ինտերնետով կարող է ծախսել մի քանի հարյուր ՄԲ։",
+  "Test speed": "Ստուգել արագությունը",
+  "Together": "Միասին",
+  "{speed} one by one, added up": "{speed} առանձին-առանձին, գումարած"
 }

@@ -1586,5 +1586,13 @@
   "No connected networks found.": "接続中のネットワークが見つかりません。",
   "Connected a network just now?": "今ネットワークを接続しましたか？",
   "Refresh": "更新",
-  "{size} so far": "これまで {size}"
+  "{size} so far": "これまで {size}",
+  "Measuring…": "測定中…",
+  "Failed: {error}": "失敗: {error}",
+  "Speed test": "速度テスト",
+  "Test each network": "各ネットワークをテスト",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Cloudflare からテストファイルを数秒間、各ネットワーク単独で、次に複数まとめてダウンロードします。モバイルデータでは数百 MB を使うことがあります。",
+  "Test speed": "速度をテスト",
+  "Together": "合計",
+  "{speed} one by one, added up": "単独で測った合計 {speed}"
 }

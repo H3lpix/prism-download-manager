@@ -1610,5 +1610,13 @@
   "No connected networks found.": "Bağlı ağ bulunamadı.",
   "Connected a network just now?": "Az önce bir ağa mı bağlandınız?",
   "Refresh": "Yenile",
-  "{size} so far": "şimdiye kadar {size}"
+  "{size} so far": "şimdiye kadar {size}",
+  "Measuring…": "Ölçülüyor…",
+  "Failed: {error}": "Başarısız: {error}",
+  "Speed test": "Hız testi",
+  "Test each network": "Her ağı test et",
+  "Downloads a test file from Cloudflare for a few seconds through each network alone, then through several together. On mobile data this can use a few hundred MB.": "Birkaç saniye boyunca Cloudflare'den bir test dosyasını her ağ üzerinden ayrı ayrı, sonra birkaçı birlikte indirir. Mobil veride birkaç yüz MB harcayabilir.",
+  "Test speed": "Hızı test et",
+  "Together": "Birlikte",
+  "{speed} one by one, added up": "{speed} tek tek, toplam"
 }

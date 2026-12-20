@@ -694,6 +694,13 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     { id: "{4D36E972-0002}", name: "Wi-Fi", kind: "wifi", addresses: ["192.168.0.31"] },
     { id: "{4D36E972-0003}", name: "Phone (USB)", kind: "usb", addresses: ["172.20.10.2"] },
   ],
+  test_network_speed: async ({ networks }) => {
+    const rates: Record<string, number> = { "{4D36E972-0001}": 11.8e6, "{4D36E972-0002}": 6.1e6, "{4D36E972-0003}": 3.4e6 };
+    await new Promise((r) => setTimeout(r, 1500));
+    const ids = (networks as string[]).length ? (networks as string[]) : ["{4D36E972-0001}"];
+    const parts = ids.map((id) => ({ id, name: id, speed: Math.round((rates[id] ?? 5e6) * (0.9 + Math.random() * 0.1)) }));
+    return { speed: parts.reduce((a, p) => a + p.speed, 0), networks: (networks as string[]).length ? parts : [], seconds: 6 };
+  },
   toggle_speed_limiter: () => {
     settings.downloads.speedLimiterEnabled = !settings.downloads.speedLimiterEnabled;
     emit({ type: "settingsChanged", payload: settings });
