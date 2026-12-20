@@ -1595,5 +1595,20 @@
   "Several connections between Prisms": "Prism'ler arasında birden çok bağlantı",
   "Big files go faster when the other device runs Prism too.": "Diğer cihazda da Prism çalışıyorsa büyük dosyalar daha hızlı gider.",
   "Accepted without asking": "Sormadan kabul edilenler",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Her şey şifreli olarak, doğrudan iki cihaz arasında gider; asla internet üzerinden geçmez."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Her şey şifreli olarak, doğrudan iki cihaz arasında gider; asla internet üzerinden geçmez.",
+  "Multiple networks": "Birden çok ağ",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (telefon paylaşımı)",
+  "Virtual adapter": "Sanal bağdaştırıcı",
+  "Use several networks at once": "Aynı anda birden çok ağ kullan",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Bir indirmenin bağlantıları seçtiğiniz ağlara dağıtılır, böylece hızları toplanır. Yalnızca HTTP ve HTTPS dosyaları.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Proxy üzerinden indirmeler tek ağ kullanır. Ağları birleştirmek için proxy'yi Yok veya Sistem yapın.",
+  "Choose at least two connected networks.": "En az iki bağlı ağ seçin.",
+  "Networks": "Ağlar",
+  "The networks could not be listed.": "Ağlar listelenemedi.",
+  "No connected networks found.": "Bağlı ağ bulunamadı.",
+  "Connected a network just now?": "Az önce bir ağa mı bağlandınız?",
+  "Refresh": "Yenile",
+  "{size} so far": "şimdiye kadar {size}"
 }

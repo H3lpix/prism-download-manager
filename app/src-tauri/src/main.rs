@@ -254,6 +254,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
             commands::update_settings,
+            commands::list_networks,
             commands::toggle_speed_limiter,
             commands::add_url,
             commands::get_capture,

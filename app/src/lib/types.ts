@@ -100,6 +100,27 @@ export interface Progress {
   detail?: string | null;
   /** Share done (0–1) while the size isn't known (a part of a video being cut). */
   fraction?: number | null;
+  /** Per-network share when the download is spread over several networks. */
+  networks?: NetworkUsage[];
+}
+
+export type NetworkKind = "wifi" | "ethernet" | "usb" | "bridge" | "other";
+
+/** A connected network a download can be spread over (Settings › Networks). */
+export interface NetworkInfo {
+  id: string;
+  name: string;
+  kind: NetworkKind;
+  addresses: string[];
+}
+
+/** What one network delivered to a running download. */
+export interface NetworkUsage {
+  id: string;
+  name: string;
+  kind: NetworkKind;
+  downloaded: number;
+  speed: number;
 }
 
 export interface SegmentInfo {
@@ -338,6 +359,12 @@ export interface Settings {
     bypass: string[];
     /** A SOCKS5 proxy carries the torrents' peer connections too (#363). */
     torrents: boolean;
+  };
+  /** Several networks at once: a download's connections spread over the chosen ones. */
+  networks: {
+    enabled: boolean;
+    /** Interface ids; two or more connected ones are needed. */
+    selected: string[];
   };
   capture: {
     enabled: boolean;

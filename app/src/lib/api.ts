@@ -14,6 +14,7 @@ import type {
   GrabberConfig,
   GrabberProject,
   ItemDetails,
+  NetworkInfo,
   Queue,
   Settings,
   Statistics,
@@ -188,6 +189,7 @@ export const api = {
   bootstrap: () => invoke<Bootstrap>("bootstrap"),
   updateSettings: (patch: unknown) => invoke<Settings>("update_settings", { patch }),
   toggleSpeedLimiter: () => invoke<boolean>("toggle_speed_limiter"),
+  listNetworks: () => invoke<NetworkInfo[]>("list_networks"),
 
   addUrl: (args: { url: string; referer?: string; username?: string; password?: string; fileName?: string }) =>
     invoke<CaptureInfo>("add_url", { args }),

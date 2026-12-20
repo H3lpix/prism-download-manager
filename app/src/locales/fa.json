@@ -1595,5 +1595,20 @@
   "Several connections between Prisms": "چند اتصال بین Prism‌ها",
   "Big files go faster when the other device runs Prism too.": "وقتی دستگاه دیگر هم Prism را اجرا می‌کند، فایل‌های بزرگ سریع‌تر منتقل می‌شوند.",
   "Accepted without asking": "پذیرش بدون پرسش",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "همه‌چیز رمزگذاری‌شده، مستقیم بین دو دستگاه و هرگز از طریق اینترنت منتقل می‌شود."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "همه‌چیز رمزگذاری‌شده، مستقیم بین دو دستگاه و هرگز از طریق اینترنت منتقل می‌شود.",
+  "Multiple networks": "چند شبکه",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "اترنت",
+  "USB (tethered phone)": "USB (اشتراک اینترنت گوشی)",
+  "Virtual adapter": "آداپتور مجازی",
+  "Use several networks at once": "استفاده هم‌زمان از چند شبکه",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "اتصال‌های یک دانلود بین شبکه‌های انتخابی تقسیم می‌شود تا سرعت‌ها جمع شوند. فقط فایل‌های HTTP و HTTPS.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "دانلودهای از طریق پروکسی از یک شبکه استفاده می‌کنند. برای ترکیب شبکه‌ها پروکسی را روی هیچ یا سیستم بگذارید.",
+  "Choose at least two connected networks.": "دست‌کم دو شبکهٔ متصل انتخاب کنید.",
+  "Networks": "شبکه‌ها",
+  "The networks could not be listed.": "فهرست شبکه‌ها دریافت نشد.",
+  "No connected networks found.": "هیچ شبکهٔ متصلی پیدا نشد.",
+  "Connected a network just now?": "همین الان شبکه‌ای وصل کردید؟",
+  "Refresh": "تازه‌سازی",
+  "{size} so far": "تاکنون {size}"
 }

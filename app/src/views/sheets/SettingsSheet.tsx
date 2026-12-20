@@ -18,7 +18,7 @@ import { DISCORD_URL, openUrl, REPO_URL } from "../../lib/links";
 import { categoryIcon, displayName } from "../../lib/present";
 import { COMPLETE_SOUNDS, SOUND_FILE_EXTENSIONS } from "../../lib/sounds";
 import { playSound, useApp } from "../../lib/store";
-import type { Calendar, Settings } from "../../lib/types";
+import type { Calendar, NetworkInfo, NetworkKind, Settings } from "../../lib/types";
 import { attempt, toast, useUi } from "../../lib/ui";
 import { copyText, pickFile, pickFolder, pickSavePath } from "../../lib/win";
 import { scheduleSummary } from "./SchedulerSheet";
@@ -36,6 +36,7 @@ export const SECTIONS: Section[] = (
     { id: "downloads", label: tk("Downloads"), icon: "download" },
     { id: "connection", label: tk("Connection"), icon: "globe" },
     { id: "proxy", label: tk("Proxy"), icon: "proxy" },
+    { id: "networks", label: tk("Multiple networks"), icon: "wifi" },
     { id: "speed", label: tk("Speed & queues"), icon: "speed-limiter" },
     { id: "capture", label: tk("File types & capture"), icon: "filter", group: true },
     { id: "categories", label: tk("Categories"), icon: "all" },
@@ -601,6 +602,8 @@ function SectionBody({ id, s }: { id: string; s: Settings }) {
           )}
         </Group>
       );
+    case "networks":
+      return <NetworksSection s={s} />;
     case "speed":
       return <SpeedQueues s={s} />;
     case "capture":
@@ -1726,5 +1729,65 @@ function About() {
       </button>
       <p className="t-small text-tertiary">{t("Inter and JetBrains Mono are used under the SIL Open Font License. yt-dlp, ffmpeg and librqbit are separate projects under their own licenses.")}</p>
     </div>
+  );
+}
+
+const NETWORK_KINDS: Record<NetworkKind, string> = {
+  wifi: tk("Wi-Fi"),
+  ethernet: tk("Ethernet"),
+  usb: tk("USB (tethered phone)"),
+  bridge: tk("Virtual adapter"),
+  other: tk("Other"),
+};
+
+/** Settings › Multiple networks: spread a download's connections over several connections
+ *  (Wi-Fi, Ethernet, a tethered phone) so their speeds add up. */
+function NetworksSection({ s }: { s: Settings }) {
+  const [list, setList] = useState<NetworkInfo[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const refresh = () => {
+    setFailed(false);
+    api.listNetworks().then(setList, () => {
+      setList([]);
+      setFailed(true);
+    });
+  };
+  useEffect(refresh, []);
+  const selected = s.networks.selected;
+  const connected = list?.filter((n) => selected.includes(n.id)).length ?? 0;
+  const setPicked = (id: string, on: boolean) =>
+    save({ networks: { selected: on ? [...selected.filter((x) => x !== id), id] : selected.filter((x) => x !== id) } });
+  const proxied = s.proxy.mode === "http" || s.proxy.mode === "socks5";
+  return (
+    <>
+      <Group>
+        <Toggle
+          title={t("Use several networks at once")}
+          hint={t("A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.")}
+          value={s.networks.enabled}
+          onChange={(v) => save({ networks: { enabled: v } })}
+        />
+        {s.networks.enabled && proxied && <p className="hint">{t("Downloads through a proxy use one network. Set Proxy to None or System to combine networks.")}</p>}
+        {s.networks.enabled && list && connected < 2 && <p className="hint">{t("Choose at least two connected networks.")}</p>}
+      </Group>
+      <Group title={t("Networks")}>
+        {list === null ? (
+          <p className="hint">{t("Checking…")}</p>
+        ) : list.length === 0 ? (
+          <p className="hint">{failed ? t("The networks could not be listed.") : t("No connected networks found.")}</p>
+        ) : (
+          list.map((n) => (
+            <Row key={n.id} title={n.name} hint={[t(NETWORK_KINDS[n.kind] ?? NETWORK_KINDS.other), ...n.addresses].join(" · ")}>
+              <Switch checked={selected.includes(n.id)} onChange={(v) => setPicked(n.id, v)} label={n.name} disabled={!s.networks.enabled} />
+            </Row>
+          ))
+        )}
+        <Row title={t("Connected a network just now?")}>
+          <button type="button" className="btn btn--sm" onClick={refresh}>
+            {t("Refresh")}
+          </button>
+        </Row>
+      </Group>
+    </>
   );
 }

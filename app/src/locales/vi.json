@@ -1571,5 +1571,20 @@
   "Several connections between Prisms": "Nhiều kết nối giữa các Prism",
   "Big files go faster when the other device runs Prism too.": "Tệp lớn truyền nhanh hơn khi thiết bị kia cũng chạy Prism.",
   "Accepted without asking": "Được nhận mà không cần hỏi",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Mọi thứ đều được mã hóa, truyền thẳng giữa hai thiết bị, không bao giờ đi qua Internet."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Mọi thứ đều được mã hóa, truyền thẳng giữa hai thiết bị, không bao giờ đi qua Internet.",
+  "Multiple networks": "Nhiều mạng",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (chia sẻ mạng từ điện thoại)",
+  "Virtual adapter": "Bộ điều hợp ảo",
+  "Use several networks at once": "Dùng nhiều mạng cùng lúc",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Các kết nối của một lượt tải được chia cho các mạng bạn chọn, nên tốc độ được cộng lại. Chỉ tệp HTTP và HTTPS.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Tải qua proxy chỉ dùng một mạng. Đặt Proxy thành Không hoặc Hệ thống để kết hợp mạng.",
+  "Choose at least two connected networks.": "Chọn ít nhất hai mạng đang kết nối.",
+  "Networks": "Mạng",
+  "The networks could not be listed.": "Không thể liệt kê các mạng.",
+  "No connected networks found.": "Không tìm thấy mạng nào đang kết nối.",
+  "Connected a network just now?": "Vừa kết nối một mạng?",
+  "Refresh": "Làm mới",
+  "{size} so far": "{size} đến nay"
 }

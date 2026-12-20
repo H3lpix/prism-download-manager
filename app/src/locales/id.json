@@ -1571,5 +1571,20 @@
   "Several connections between Prisms": "Beberapa koneksi antar-Prism",
   "Big files go faster when the other device runs Prism too.": "File besar terkirim lebih cepat jika perangkat lain juga menjalankan Prism.",
   "Accepted without asking": "Diterima tanpa bertanya",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Semuanya dikirim terenkripsi, langsung antara kedua perangkat, tidak pernah melalui internet."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Semuanya dikirim terenkripsi, langsung antara kedua perangkat, tidak pernah melalui internet.",
+  "Multiple networks": "Beberapa jaringan",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (tethering ponsel)",
+  "Virtual adapter": "Adaptor virtual",
+  "Use several networks at once": "Gunakan beberapa jaringan sekaligus",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Koneksi sebuah unduhan dibagi ke jaringan yang Anda pilih, sehingga kecepatannya dijumlahkan. Hanya berkas HTTP dan HTTPS.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Unduhan melalui proxy memakai satu jaringan. Atur Proxy ke Tidak ada atau Sistem untuk menggabungkan jaringan.",
+  "Choose at least two connected networks.": "Pilih setidaknya dua jaringan yang terhubung.",
+  "Networks": "Jaringan",
+  "The networks could not be listed.": "Jaringan tidak dapat ditampilkan.",
+  "No connected networks found.": "Tidak ada jaringan terhubung.",
+  "Connected a network just now?": "Baru saja menghubungkan jaringan?",
+  "Refresh": "Segarkan",
+  "{size} so far": "{size} sejauh ini"
 }

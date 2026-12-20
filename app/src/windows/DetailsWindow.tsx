@@ -177,6 +177,19 @@ export default function DetailsWindow({ id, simple }: { id: string; simple?: boo
             ) : (
               <ConnectionLanes segments={segments} max={12} unit={unit} />
             )}
+            {!isTorrent && status !== "completed" && (progress?.networks?.length ?? 0) > 0 && (
+              <>
+                <div className="ph">{t("Networks")}</div>
+                <div className="sstats">
+                  {progress!.networks!.map((n) => (
+                    <div className="sstat" key={n.id} data-tip={t("{size} so far", { size: formatBytes(n.downloaded) })}>
+                      <div className="k">{n.name}</div>
+                      <div className="v tnum">{formatSpeed(n.speed)}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           {!simple && (
             <div className="panel__speed">

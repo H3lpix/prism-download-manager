@@ -36,6 +36,12 @@ pub async fn update_settings(
     Ok(settings)
 }
 
+/// The connected networks for Settings › Networks.
+#[tauri::command]
+pub async fn list_networks(core: State<'_, Core>) -> CmdResult<Vec<NetworkInfo>> {
+    core.networks().map_err(err)
+}
+
 #[tauri::command]
 pub async fn toggle_speed_limiter(core: State<'_, Core>, app: AppHandle) -> CmdResult<bool> {
     let on = core.toggle_speed_limiter().map_err(err)?;

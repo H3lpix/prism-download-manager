@@ -1571,5 +1571,20 @@
   "Several connections between Prisms": "Prism 之间使用多个连接",
   "Big files go faster when the other device runs Prism too.": "如果对方设备也运行 Prism，大文件传输会更快。",
   "Accepted without asking": "无需询问即接受",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "所有内容都经过加密，直接在两台设备之间传输，绝不经过互联网。"
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "所有内容都经过加密，直接在两台设备之间传输，绝不经过互联网。",
+  "Multiple networks": "多个网络",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "以太网",
+  "USB (tethered phone)": "USB（手机共享网络）",
+  "Virtual adapter": "虚拟网卡",
+  "Use several networks at once": "同时使用多个网络",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "一个下载的连接会分散到你选择的网络上，速度叠加。仅限 HTTP 和 HTTPS 文件。",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "通过代理的下载只使用一个网络。要合并网络，请将代理设为“无”或“系统”。",
+  "Choose at least two connected networks.": "请至少选择两个已连接的网络。",
+  "Networks": "网络",
+  "The networks could not be listed.": "无法列出网络。",
+  "No connected networks found.": "未找到已连接的网络。",
+  "Connected a network just now?": "刚连接了网络？",
+  "Refresh": "刷新",
+  "{size} so far": "已下载 {size}"
 }

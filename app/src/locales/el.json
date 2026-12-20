@@ -1595,5 +1595,20 @@
   "Several connections between Prisms": "Πολλές συνδέσεις μεταξύ Prism",
   "Big files go faster when the other device runs Prism too.": "Τα μεγάλα αρχεία πηγαίνουν πιο γρήγορα όταν και η άλλη συσκευή έχει Prism.",
   "Accepted without asking": "Αποδοχή χωρίς ερώτηση",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Όλα ταξιδεύουν κρυπτογραφημένα, απευθείας μεταξύ των δύο συσκευών, ποτέ μέσω του διαδικτύου."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Όλα ταξιδεύουν κρυπτογραφημένα, απευθείας μεταξύ των δύο συσκευών, ποτέ μέσω του διαδικτύου.",
+  "Multiple networks": "Πολλαπλά δίκτυα",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (σύνδεση μέσω κινητού)",
+  "Virtual adapter": "Εικονικός προσαρμογέας",
+  "Use several networks at once": "Χρήση πολλών δικτύων ταυτόχρονα",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Οι συνδέσεις μιας λήψης μοιράζονται στα δίκτυα που επιλέγετε, ώστε οι ταχύτητες να αθροίζονται. Μόνο αρχεία HTTP και HTTPS.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Οι λήψεις μέσω διακομιστή μεσολάβησης χρησιμοποιούν ένα δίκτυο. Ορίστε τον σε Κανένας ή Σύστημα για συνδυασμό δικτύων.",
+  "Choose at least two connected networks.": "Επιλέξτε τουλάχιστον δύο συνδεδεμένα δίκτυα.",
+  "Networks": "Δίκτυα",
+  "The networks could not be listed.": "Δεν ήταν δυνατή η εμφάνιση των δικτύων.",
+  "No connected networks found.": "Δεν βρέθηκαν συνδεδεμένα δίκτυα.",
+  "Connected a network just now?": "Μόλις συνδέσατε ένα δίκτυο;",
+  "Refresh": "Ανανέωση",
+  "{size} so far": "{size} μέχρι τώρα"
 }

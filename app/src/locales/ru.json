@@ -1643,5 +1643,20 @@
   "Several connections between Prisms": "Несколько соединений между Prism",
   "Big files go faster when the other device runs Prism too.": "Большие файлы передаются быстрее, если на другом устройстве тоже Prism.",
   "Accepted without asking": "Принимаются без вопроса",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Всё передаётся в зашифрованном виде напрямую между двумя устройствами и никогда не идёт через интернет."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Всё передаётся в зашифрованном виде напрямую между двумя устройствами и никогда не идёт через интернет.",
+  "Multiple networks": "Несколько сетей",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (модем телефона)",
+  "Virtual adapter": "Виртуальный адаптер",
+  "Use several networks at once": "Использовать несколько сетей одновременно",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Подключения загрузки распределяются по выбранным сетям, и их скорости складываются. Только файлы по HTTP и HTTPS.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Загрузки через прокси используют одну сеть. Чтобы объединить сети, выберите для прокси «Нет» или «Системный».",
+  "Choose at least two connected networks.": "Выберите не менее двух подключённых сетей.",
+  "Networks": "Сети",
+  "The networks could not be listed.": "Не удалось получить список сетей.",
+  "No connected networks found.": "Подключённые сети не найдены.",
+  "Connected a network just now?": "Только что подключили сеть?",
+  "Refresh": "Обновить",
+  "{size} so far": "{size} пока"
 }

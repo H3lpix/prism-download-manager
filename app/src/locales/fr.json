@@ -1619,5 +1619,20 @@
   "Several connections between Prisms": "Plusieurs connexions entre Prism",
   "Big files go faster when the other device runs Prism too.": "Les gros fichiers vont plus vite si l’autre appareil utilise aussi Prism.",
   "Accepted without asking": "Acceptés sans demander",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Tout transite chiffré, directement entre les deux appareils, jamais par Internet."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Tout transite chiffré, directement entre les deux appareils, jamais par Internet.",
+  "Multiple networks": "Plusieurs réseaux",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (partage de connexion du téléphone)",
+  "Virtual adapter": "Adaptateur virtuel",
+  "Use several networks at once": "Utiliser plusieurs réseaux à la fois",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Les connexions d'un téléchargement sont réparties sur les réseaux choisis, leurs débits s'additionnent. Fichiers HTTP et HTTPS uniquement.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Les téléchargements via un proxy utilisent un seul réseau. Réglez le proxy sur Aucun ou Système pour combiner les réseaux.",
+  "Choose at least two connected networks.": "Choisissez au moins deux réseaux connectés.",
+  "Networks": "Réseaux",
+  "The networks could not be listed.": "Impossible de lister les réseaux.",
+  "No connected networks found.": "Aucun réseau connecté trouvé.",
+  "Connected a network just now?": "Vous venez de connecter un réseau ?",
+  "Refresh": "Actualiser",
+  "{size} so far": "{size} jusqu'ici"
 }

@@ -1571,5 +1571,20 @@
   "Several connections between Prisms": "Prism 同士では複数の接続を使う",
   "Big files go faster when the other device runs Prism too.": "相手のデバイスも Prism を使っていると、大きなファイルが速く届きます。",
   "Accepted without asking": "確認なしで受け入れるデバイス",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "すべて暗号化され、インターネットを経由せずにデバイス間で直接やり取りされます。"
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "すべて暗号化され、インターネットを経由せずにデバイス間で直接やり取りされます。",
+  "Multiple networks": "複数のネットワーク",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "イーサネット",
+  "USB (tethered phone)": "USB（スマホのテザリング）",
+  "Virtual adapter": "仮想アダプター",
+  "Use several networks at once": "複数のネットワークを同時に使う",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "ダウンロードの接続を選んだネットワークに分散し、速度を合算します。HTTP と HTTPS のファイルのみ。",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "プロキシ経由のダウンロードは 1 つのネットワークを使います。ネットワークを組み合わせるにはプロキシを「なし」か「システム」にしてください。",
+  "Choose at least two connected networks.": "接続中のネットワークを 2 つ以上選んでください。",
+  "Networks": "ネットワーク",
+  "The networks could not be listed.": "ネットワークを一覧表示できませんでした。",
+  "No connected networks found.": "接続中のネットワークが見つかりません。",
+  "Connected a network just now?": "今ネットワークを接続しましたか？",
+  "Refresh": "更新",
+  "{size} so far": "これまで {size}"
 }

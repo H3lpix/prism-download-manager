@@ -211,6 +211,56 @@ pub struct Progress {
     /// ffmpeg): the bar follows it instead of `downloaded / size`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fraction: Option<f64>,
+    /// Per-network bytes and speed when the download is spread over several networks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub networks: Vec<NetworkUsage>,
+}
+
+/// A connected network a download can be spread over (Settings › Networks).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NetworkInfo {
+    /// Stable id stored in the settings.
+    pub id: String,
+    /// The name the system shows ("Wi-Fi", "Ethernet 2").
+    pub name: String,
+    pub kind: crate::NetworkKind,
+    /// Its addresses, for telling adapters apart.
+    pub addresses: Vec<String>,
+}
+
+impl From<prism_engine::NetworkInterface> for NetworkInfo {
+    fn from(n: prism_engine::NetworkInterface) -> Self {
+        Self {
+            id: n.id,
+            name: n.display_name,
+            kind: n.kind,
+            addresses: n.addresses.iter().map(|a| a.address.to_string()).collect(),
+        }
+    }
+}
+
+/// What one network delivered to a running download.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NetworkUsage {
+    pub id: String,
+    pub name: String,
+    pub kind: crate::NetworkKind,
+    pub downloaded: u64,
+    pub speed: u64,
+}
+
+impl From<&prism_engine::NetworkView> for NetworkUsage {
+    fn from(v: &prism_engine::NetworkView) -> Self {
+        Self {
+            id: v.id.clone(),
+            name: v.name.clone(),
+            kind: v.kind,
+            downloaded: v.downloaded,
+            speed: v.speed,
+        }
+    }
 }
 
 /// Segment layout for the details window visualization.

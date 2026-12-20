@@ -1691,5 +1691,20 @@
   "Several connections between Prisms": "عدة اتصالات بين نسخ Prism",
   "Big files go faster when the other device runs Prism too.": "تنتقل الملفات الكبيرة أسرع عندما يشغّل الجهاز الآخر Prism أيضًا.",
   "Accepted without asking": "تُقبل دون سؤال",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "كل شيء ينتقل مشفّرًا، مباشرةً بين الجهازين، ولا يمر عبر الإنترنت أبدًا."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "كل شيء ينتقل مشفّرًا، مباشرةً بين الجهازين، ولا يمر عبر الإنترنت أبدًا.",
+  "Multiple networks": "شبكات متعددة",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "إيثرنت",
+  "USB (tethered phone)": "USB (مشاركة إنترنت الهاتف)",
+  "Virtual adapter": "محوّل افتراضي",
+  "Use several networks at once": "استخدام عدة شبكات في آن واحد",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "تُوزَّع اتصالات التنزيل على الشبكات التي تختارها، فتُجمع سرعاتها. ملفات HTTP و HTTPS فقط.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "التنزيلات عبر وكيل تستخدم شبكة واحدة. اضبط الوكيل على لا شيء أو النظام لدمج الشبكات.",
+  "Choose at least two connected networks.": "اختر شبكتين متصلتين على الأقل.",
+  "Networks": "الشبكات",
+  "The networks could not be listed.": "تعذّر عرض الشبكات.",
+  "No connected networks found.": "لم يُعثر على شبكات متصلة.",
+  "Connected a network just now?": "هل وصلت شبكة للتو؟",
+  "Refresh": "تحديث",
+  "{size} so far": "{size} حتى الآن"
 }

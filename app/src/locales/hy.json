@@ -1595,5 +1595,20 @@
   "Several connections between Prisms": "Մի քանի միացում Prism-ների միջեւ",
   "Big files go faster when the other device runs Prism too.": "Մեծ նիշքերն ավելի արագ են փոխանցվում, երբ մյուս սարքում նույնպես Prism է աշխատում։",
   "Accepted without asking": "Ընդունվում են առանց հարցնելու",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Ամեն ինչ փոխանցվում է գաղտնագրված՝ ուղիղ երկու սարքերի միջեւ, երբեք ինտերնետով։"
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Ամեն ինչ փոխանցվում է գաղտնագրված՝ ուղիղ երկու սարքերի միջեւ, երբեք ինտերնետով։",
+  "Multiple networks": "Մի քանի ցանց",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (հեռախոսի մոդեմ)",
+  "Virtual adapter": "Վիրտուալ ադապտեր",
+  "Use several networks at once": "Օգտագործել մի քանի ցանց միաժամանակ",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Ներբեռնման միացումները բաշխվում են ձեր ընտրած ցանցերի միջև, և արագությունները գումարվում են։ Միայն HTTP և HTTPS ֆայլեր։",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Պրոքսիով ներբեռնումները օգտագործում են մեկ ցանց։ Ցանցերը միավորելու համար պրոքսին դրեք Ոչ մեկ կամ Համակարգային։",
+  "Choose at least two connected networks.": "Ընտրեք առնվազն երկու միացված ցանց։",
+  "Networks": "Ցանցեր",
+  "The networks could not be listed.": "Չհաջողվեց ցուցադրել ցանցերը։",
+  "No connected networks found.": "Միացված ցանցեր չեն գտնվել։",
+  "Connected a network just now?": "Հենց նոր ցա՞նց միացրիք",
+  "Refresh": "Թարմացնել",
+  "{size} so far": "մինչ այժմ {size}"
 }

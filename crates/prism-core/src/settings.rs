@@ -16,6 +16,8 @@ pub struct Settings {
     pub downloads: Downloads,
     pub connection: Connection,
     pub proxy: Proxy,
+    /// Spreading a download's connections over several networks.
+    pub networks: Networks,
     pub capture: Capture,
     pub sounds: Sounds,
     pub clipboard: Clipboard,
@@ -573,6 +575,37 @@ pub struct Proxy {
     /// A SOCKS5 proxy carries the torrents' connections to peers too (#363). Read when the
     /// torrent session starts.
     pub torrents: bool,
+}
+
+/// Several networks at once (Wi-Fi, Ethernet, a tethered phone): a download's connections are
+/// spread over the chosen ones, so their speeds add up. Only HTTP(S) downloads, and only when
+/// no proxy is in use.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Networks {
+    pub enabled: bool,
+    /// Interface ids ([`prism_engine::NetworkInterface::id`]). Ones that are not connected
+    /// are skipped; fewer than two connected means the default route.
+    pub selected: Vec<String>,
+}
+
+impl Networks {
+    /// The interface ids a download should use: none when switched off or fewer than two
+    /// are chosen (one network is the default route anyway).
+    pub fn for_download(&self) -> Vec<String> {
+        let mut ids: Vec<String> = Vec::new();
+        for id in &self.selected {
+            let id = id.trim();
+            if !id.is_empty() && !ids.iter().any(|i| i == id) {
+                ids.push(id.to_string());
+            }
+        }
+        if self.enabled && ids.len() >= 2 {
+            ids
+        } else {
+            Vec::new()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -1154,5 +1187,27 @@ mod tests {
         assert!(!s.appearance.material());
         s.appearance.lightweight = false;
         assert!(s.appearance.material());
+    }
+
+    #[test]
+    fn networks_need_two_chosen_and_switched_on() {
+        let mut n = Networks {
+            enabled: false,
+            selected: vec!["a".into(), "b".into()],
+        };
+        assert!(n.for_download().is_empty(), "switched off");
+        n.enabled = true;
+        assert_eq!(n.for_download(), vec!["a".to_string(), "b".to_string()]);
+        n.selected = vec!["a".into(), " a ".into(), "".into()];
+        assert!(
+            n.for_download().is_empty(),
+            "one distinct network is the default route"
+        );
+        let old: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(
+            old.networks,
+            Networks::default(),
+            "older settings files load"
+        );
     }
 }

@@ -396,6 +396,17 @@ impl Core {
     }
 
     /// Number of running jobs.
+    /// The connected network interfaces a download can be spread over (Settings › Networks).
+    pub fn networks(&self) -> Result<Vec<crate::model::NetworkInfo>> {
+        Ok(self
+            .0
+            .engine
+            .networks()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
     pub fn active_count(&self) -> usize {
         self.0.state.lock().jobs.len()
     }

@@ -1643,5 +1643,20 @@
   "Several connections between Prisms": "Více připojení mezi Prismy",
   "Big files go faster when the other device runs Prism too.": "Velké soubory jdou rychleji, když i na druhém zařízení běží Prism.",
   "Accepted without asking": "Přijímání bez dotazu",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "Vše se přenáší šifrovaně, přímo mezi oběma zařízeními, nikdy přes internet."
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "Vše se přenáší šifrovaně, přímo mezi oběma zařízeními, nikdy přes internet.",
+  "Multiple networks": "Více sítí",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "USB (tethered phone)": "USB (sdílení z telefonu)",
+  "Virtual adapter": "Virtuální adaptér",
+  "Use several networks at once": "Používat více sítí najednou",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "Připojení jednoho stahování se rozloží do vybraných sítí, takže se jejich rychlosti sečtou. Jen soubory přes HTTP a HTTPS.",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "Stahování přes proxy používá jednu síť. Pro spojení sítí nastavte proxy na Žádná nebo Systémová.",
+  "Choose at least two connected networks.": "Vyberte alespoň dvě připojené sítě.",
+  "Networks": "Sítě",
+  "The networks could not be listed.": "Sítě se nepodařilo vypsat.",
+  "No connected networks found.": "Nenalezena žádná připojená síť.",
+  "Connected a network just now?": "Právě jste připojili síť?",
+  "Refresh": "Obnovit",
+  "{size} so far": "zatím {size}"
 }

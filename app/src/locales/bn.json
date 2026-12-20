@@ -1595,5 +1595,20 @@
   "Several connections between Prisms": "Prism-এর মধ্যে একাধিক সংযোগ",
   "Big files go faster when the other device runs Prism too.": "অন্য ডিভাইসেও Prism চললে বড় ফাইল দ্রুত যায়।",
   "Accepted without asking": "জিজ্ঞেস না করেই গ্রহণ করা হয়",
-  "Everything travels encrypted, straight between the two devices, never through the internet.": "সবকিছু এনক্রিপ্ট করে সরাসরি দুই ডিভাইসের মধ্যে যায়, কখনো ইন্টারনেটের মাধ্যমে নয়।"
+  "Everything travels encrypted, straight between the two devices, never through the internet.": "সবকিছু এনক্রিপ্ট করে সরাসরি দুই ডিভাইসের মধ্যে যায়, কখনো ইন্টারনেটের মাধ্যমে নয়।",
+  "Multiple networks": "একাধিক নেটওয়ার্ক",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "ইথারনেট",
+  "USB (tethered phone)": "USB (ফোনের টেদারিং)",
+  "Virtual adapter": "ভার্চুয়াল অ্যাডাপ্টার",
+  "Use several networks at once": "একসঙ্গে একাধিক নেটওয়ার্ক ব্যবহার করুন",
+  "A download's connections are spread over the networks you choose, so their speeds add up. HTTP and HTTPS files only.": "একটি ডাউনলোডের সংযোগগুলো আপনার বেছে নেওয়া নেটওয়ার্কে ভাগ হয়, তাই গতি যোগ হয়। শুধু HTTP ও HTTPS ফাইল।",
+  "Downloads through a proxy use one network. Set Proxy to None or System to combine networks.": "প্রক্সির মাধ্যমে ডাউনলোড একটি নেটওয়ার্ক ব্যবহার করে। নেটওয়ার্ক একত্র করতে প্রক্সি কোনোটিই নয় বা সিস্টেম করুন।",
+  "Choose at least two connected networks.": "অন্তত দুটি সংযুক্ত নেটওয়ার্ক বেছে নিন।",
+  "Networks": "নেটওয়ার্ক",
+  "The networks could not be listed.": "নেটওয়ার্কের তালিকা পাওয়া যায়নি।",
+  "No connected networks found.": "কোনো সংযুক্ত নেটওয়ার্ক পাওয়া যায়নি।",
+  "Connected a network just now?": "এইমাত্র কোনো নেটওয়ার্ক যুক্ত করলেন?",
+  "Refresh": "রিফ্রেশ",
+  "{size} so far": "এ পর্যন্ত {size}"
 }

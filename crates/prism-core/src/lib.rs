@@ -24,6 +24,8 @@ mod rt;
 pub mod scheduler;
 pub mod settings;
 pub mod stats;
+
+pub use prism_engine::NetworkKind;
 mod zipdir;
 
 /// User agent used when neither the browser nor the user supplied one.

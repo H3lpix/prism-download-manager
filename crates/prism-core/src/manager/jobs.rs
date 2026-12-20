@@ -126,6 +126,7 @@ impl Job {
                     connections: s.active_connections,
                     detail,
                     fraction: None,
+                    networks: s.networks.iter().map(NetworkUsage::from).collect(),
                 }
             }
             Job::Video(j) => j.progress(item),
@@ -695,6 +696,12 @@ fn build_request(item: &DownloadItem, settings: &Settings) -> Result<DownloadReq
     req.connections = item.connections.max(1);
     req.speed_limit = item.speed_limit;
     req.proxy = Some(proxy_for(settings, &req.url));
+    // Several networks: plain HTTP(S) files only; the engine leaves them out behind a proxy.
+    req.networks = if item.kind == ItemKind::Http && matches!(req.url.scheme(), "http" | "https") {
+        settings.networks.for_download()
+    } else {
+        Vec::new()
+    };
     req.http = http_preference(settings);
     req.max_retries = Some(settings.downloads.max_retries);
     req.use_server_timestamp = settings.downloads.use_server_timestamp;
@@ -950,6 +957,7 @@ impl VideoJob {
             connections: conns,
             detail: st.detail.clone(),
             fraction,
+            networks: Vec::new(),
         }
     }
 
@@ -1744,6 +1752,7 @@ impl TorrentJob {
                     _ => format!("{} peers", p.peers),
                 }),
                 fraction: None,
+                networks: Vec::new(),
             },
             None => Progress {
                 id: item.id.clone(),

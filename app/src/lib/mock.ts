@@ -172,6 +172,7 @@ const settings: Settings = {
   archives: { autoExtract: false, deleteAfter: false, passwords: [] },
   connection: { userAgent: "", connectTimeoutSecs: 15, readTimeoutSecs: 30, httpVersion: "http1", maxConnectionsPerHost: 0 },
   proxy: { mode: "system", address: "", username: "", password: "", bypass: [], torrents: false },
+  networks: { enabled: false, selected: [] },
   capture: { enabled: true, extensions: ["zip", "rar", "7z", "exe", "msi", "iso", "mp4", "mkv", "mp3", "pdf"], mimeTypes: ["application/octet-stream"], excludedSites: ["*.update.microsoft.com"], minSizeKb: 0, bypassKey: "alt", holdToCapture: false, videoButton: true, videoMinDurationSecs: 0 },
   sounds: { enabled: true, onComplete: true, onFailed: true, onQueueDone: true, volume: 0.6, completeSound: "classic", customComplete: "", customFailed: "", customQueue: "" },
   clipboard: { monitor: true, ask: true },
@@ -688,6 +689,11 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     emit({ type: "settingsChanged", payload: structuredClone(settings) });
     return structuredClone(settings);
   },
+  list_networks: () => [
+    { id: "{4D36E972-0001}", name: "Ethernet", kind: "ethernet", addresses: ["192.168.1.20"] },
+    { id: "{4D36E972-0002}", name: "Wi-Fi", kind: "wifi", addresses: ["192.168.0.31"] },
+    { id: "{4D36E972-0003}", name: "Phone (USB)", kind: "usb", addresses: ["172.20.10.2"] },
+  ],
   toggle_speed_limiter: () => {
     settings.downloads.speedLimiterEnabled = !settings.downloads.speedLimiterEnabled;
     emit({ type: "settingsChanged", payload: settings });
