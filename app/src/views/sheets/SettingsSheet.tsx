@@ -1767,14 +1767,14 @@ function NetworksSection({ s }: { s: Settings }) {
           value={s.networks.enabled}
           onChange={(v) => save({ networks: { enabled: v } })}
         />
-        {s.networks.enabled && proxied && <p className="hint">{t("Downloads through a proxy use one network. Set Proxy to None or System to combine networks.")}</p>}
-        {s.networks.enabled && list && connected < 2 && <p className="hint">{t("Choose at least two connected networks.")}</p>}
+        {s.networks.enabled && proxied && <Row title={<span className="hint">{t("Downloads through a proxy use one network. Set Proxy to None or System to combine networks.")}</span>} />}
+        {s.networks.enabled && list && connected < 2 && <Row title={<span className="hint">{t("Choose at least two connected networks.")}</span>} />}
       </Group>
       <Group title={t("Networks")}>
         {list === null ? (
-          <p className="hint">{t("Checking…")}</p>
+          <Row title={<span className="hint">{t("Checking…")}</span>} />
         ) : list.length === 0 ? (
-          <p className="hint">{failed ? t("The networks could not be listed.") : t("No connected networks found.")}</p>
+          <Row title={<span className="hint">{failed ? t("The networks could not be listed.") : t("No connected networks found.")}</span>} />
         ) : (
           list.map((n) => (
             <Row key={n.id} title={n.name} hint={[t(NETWORK_KINDS[n.kind] ?? NETWORK_KINDS.other), ...n.addresses].join(" · ")}>
