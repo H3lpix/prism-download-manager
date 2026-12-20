@@ -156,8 +156,8 @@ impl JobShared {
     }
 
     /// Records the networks this run uses (for per-network progress).
-    pub(crate) fn set_networks(&self, pool: Arc<NetworkPool>) {
-        *self.networks.lock().expect("networks lock") = Some(pool);
+    pub(crate) fn set_networks(&self, pool: Option<Arc<NetworkPool>>) {
+        *self.networks.lock().expect("networks lock") = pool;
     }
 
     pub(crate) fn request_stop(&self, reason: StopReason) {

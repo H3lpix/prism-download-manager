@@ -10,26 +10,28 @@ use socket2::SockRef;
 use super::NetworkInterface;
 
 /// Pins `socket` to `iface`. `ipv4` selects the option family.
-///
-/// Returns an error when the platform refuses the option; callers fall back to binding the
-/// interface's local address.
 #[allow(unused_variables)]
 pub(crate) fn bind_interface(
     socket: &SockRef<'_>,
     iface: &NetworkInterface,
     ipv4: bool,
 ) -> std::io::Result<()> {
+    if iface.index == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "interface index zero selects the default route",
+        ));
+    }
+
     #[cfg(windows)]
     {
         use std::os::windows::io::AsRawSocket;
 
         use windows_sys::Win32::Networking::WinSock::{
-            IP_UNICAST_IF, IPPROTO_IP, IPPROTO_IPV6, IPV6_UNICAST_IF, SOCKET, setsockopt,
+            IP_UNICAST_IF, IPPROTO_IP, IPPROTO_IPV6, IPV6_UNICAST_IF, SOCKET, WSAGetLastError,
+            setsockopt,
         };
 
-        if iface.index == 0 {
-            return Ok(());
-        }
         // IPv4 takes the index in network byte order, IPv6 in host byte order.
         let value: u32 = if ipv4 {
             iface.index.to_be()
@@ -51,13 +53,18 @@ pub(crate) fn bind_interface(
             )
         };
         if rc != 0 {
-            return Err(std::io::Error::last_os_error());
+            return Err(std::io::Error::from_raw_os_error(unsafe {
+                WSAGetLastError()
+            }));
         }
         Ok(())
     }
 
     #[cfg(any(target_os = "linux", target_os = "android"))]
     {
+        if iface.name.is_empty() {
+            return Err(std::io::ErrorKind::InvalidInput.into());
+        }
         socket.bind_device(Some(iface.name.as_bytes()))
     }
 
@@ -69,9 +76,7 @@ pub(crate) fn bind_interface(
         target_os = "visionos"
     ))]
     {
-        let Some(index) = std::num::NonZeroU32::new(iface.index) else {
-            return Ok(());
-        };
+        let index = std::num::NonZeroU32::new(iface.index).expect("checked above");
         if ipv4 {
             socket.bind_device_by_index_v4(Some(index))
         } else {
@@ -90,6 +95,6 @@ pub(crate) fn bind_interface(
         target_os = "visionos"
     )))]
     {
-        Ok(())
+        Err(std::io::ErrorKind::Unsupported.into())
     }
 }

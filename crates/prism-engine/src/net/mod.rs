@@ -8,17 +8,20 @@
 //!
 //! The socket-level binding is the part that has to be platform-specific: `SO_BINDTODEVICE` on
 //! Linux, `IP_BOUND_IF` on macOS, `IP_UNICAST_IF` on Windows ([`bind`]). A local address of the
-//! interface is bound too, which is enough on macOS and a useful fallback elsewhere.
+//! interface is bound too, but cannot select the route on its own.
 
 mod bind;
 mod bridge;
 mod platform;
 mod pool;
+mod proxy;
 
 use std::net::IpAddr;
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(test)]
+pub(crate) use bridge::loopback_interface;
 pub(crate) use pool::NetworkPool;
 #[cfg(test)]
 pub(crate) use pool::set_test_interfaces;
@@ -42,7 +45,6 @@ pub enum NetworkKind {
 
 /// One address of an interface.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct NetworkAddress {
     /// The address.
     pub address: IpAddr,
@@ -53,9 +55,8 @@ pub struct NetworkAddress {
 
 /// An active network interface that downloads can be bound to.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct NetworkInterface {
-    /// Stable identifier (the OS device name or adapter name).
+    /// Stable identifier (the OS device name or Windows adapter GUID).
     pub id: String,
     /// Name the OS uses for the interface, as the socket binding expects it.
     pub name: String,
@@ -81,7 +82,6 @@ impl NetworkInterface {
 
 /// Per-network progress, reported with the download's snapshot.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct NetworkView {
     /// The interface's id.
     pub id: String,
@@ -154,6 +154,52 @@ fn has_usb_port(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn network_json_uses_engine_field_names() {
+        use serde_json::{json, to_value};
+
+        let iface = NetworkInterface {
+            id: "adapter".into(),
+            name: "en0".into(),
+            display_name: "Wi-Fi".into(),
+            kind: NetworkKind::Wifi,
+            index: 3,
+            addresses: vec![
+                NetworkAddress {
+                    address: "192.0.2.1".parse().unwrap(),
+                    prefix: Some(24),
+                },
+                NetworkAddress {
+                    address: "2001:db8::1".parse().unwrap(),
+                    prefix: None,
+                },
+            ],
+        };
+        assert_eq!(
+            to_value(&iface).unwrap(),
+            json!({
+                "id": "adapter", "name": "en0", "display_name": "Wi-Fi", "kind": "wifi",
+                "index": 3, "addresses": [
+                    {"address": "192.0.2.1", "prefix": 24},
+                    {"address": "2001:db8::1"}
+                ]
+            })
+        );
+        let view = NetworkView {
+            id: iface.id,
+            name: iface.display_name,
+            kind: iface.kind,
+            downloaded: 1024,
+            speed: 512,
+        };
+        assert_eq!(
+            to_value(view).unwrap(),
+            json!({
+                "id": "adapter", "name": "Wi-Fi", "kind": "wifi", "downloaded": 1024, "speed": 512
+            })
+        );
+    }
 
     #[test]
     fn names_classify() {

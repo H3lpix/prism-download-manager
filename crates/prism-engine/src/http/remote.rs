@@ -97,6 +97,22 @@ impl RemoteFile {
 
     /// Asks for `[from, to)`.
     async fn open(&mut self, from: u64, to: u64) -> Result<HttpStream, FetchError> {
+        let mut remaining = self.fetcher.network_count();
+        loop {
+            match self.open_once(from, to).await {
+                Err(e) if remaining > 0 && e.kind != FailKind::Fatal => {
+                    remaining -= 1;
+                    self.fetcher.advance_network(remaining, &e);
+                    if remaining == 0 {
+                        return Err(e);
+                    }
+                }
+                result => return result,
+            }
+        }
+    }
+
+    async fn open_once(&mut self, from: u64, to: u64) -> Result<HttpStream, FetchError> {
         if self.size().is_some() {
             // Checked against the size and ETag; an expired redirect target is left for the
             // original link.

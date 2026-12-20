@@ -4979,7 +4979,9 @@ dependencies = [
  "sha1",
  "sha2 0.11.1",
  "socket2",
+ "subtle",
  "suppaftp",
+ "system-configuration",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
@@ -4990,6 +4992,7 @@ dependencies = [
  "unftp-sbe-fs",
  "url",
  "uuid",
+ "windows-registry",
  "windows-sys 0.61.2",
 ]
 

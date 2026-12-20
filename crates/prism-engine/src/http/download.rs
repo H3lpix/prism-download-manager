@@ -21,7 +21,7 @@ use crate::hostlimits::HostPermit;
 use crate::job::{Command, JobShared, ProgressSource, StopReason};
 use crate::limiter::RateLimiter;
 use crate::progress::{Completed, DownloadEvent, DownloadState, ProbeInfo};
-use crate::request::{DownloadRequest, HttpMethod, ProxyConfig};
+use crate::request::{DownloadRequest, HttpMethod};
 use crate::resume::{ResumeKind, ResumeState};
 use crate::segmented::supervisor::{self, Params, UrlChanger};
 use crate::segmented::table::SegmentTable;
@@ -54,14 +54,7 @@ pub(crate) fn build_ctx(
         .proxy
         .clone()
         .unwrap_or_else(|| cfg.default_proxy.clone());
-    // Several networks: every worker gets its own bridge, so the connections leave through the
-    // interfaces the user picked. A proxy already routes the traffic; don't replace it.
-    let networks = if matches!(proxy, ProxyConfig::None | ProxyConfig::System) {
-        crate::net::NetworkPool::start(&req.networks)
-            .map_err(|e| EngineError::network(format!("cannot list network interfaces: {e}")))?
-    } else {
-        None
-    };
+    let networks = crate::net::NetworkPool::start(&req.networks, &proxy);
     let spec = ClientSpec {
         proxy,
         http: req.http,
@@ -96,9 +89,12 @@ pub(crate) fn build_ctx(
 
 /// Runs `op` with retries for transient failures (used for the first request).
 macro_rules! with_retries {
-    ($job:expr, $max:expr, $op:expr) => {{
+    ($job:expr, $max:expr, $fetcher:expr, $op:expr) => {{
         let mut backoff = Backoff::default();
         let mut attempt = 0u32;
+        // A connected interface may have no uplink. Try each network once before
+        // applying the ordinary retry policy to the first one.
+        let mut networks_left = $fetcher.network_count();
         loop {
             let r = tokio::select! {
                 r = $op => r,
@@ -106,6 +102,12 @@ macro_rules! with_retries {
             };
             match r {
                 Ok(v) => break Ok(v),
+                Err(e)
+                    if networks_left > 0 && !matches!(e.error, EngineError::ValidatorMismatch) =>
+                {
+                    networks_left -= 1;
+                    $fetcher.advance_network(networks_left, &e);
+                }
                 Err(e) if e.kind != FailKind::Fatal && e.error.is_transient() && attempt < $max => {
                     attempt += 1;
                     let delay = e.retry_after.unwrap_or_else(|| backoff.next_delay());
@@ -222,7 +224,7 @@ fn spawn_mirror_validation(ctx: Arc<HttpCtx>, job: Arc<JobShared>) {
 pub(crate) async fn run(
     engine: Arc<EngineInner>,
     job: Arc<JobShared>,
-    req: DownloadRequest,
+    mut req: DownloadRequest,
     resume: Option<ResumeState>,
     extra_limiters: Vec<Arc<RateLimiter>>,
     mut cmd_rx: UnboundedReceiver<Command>,
@@ -237,8 +239,8 @@ pub(crate) async fn run(
             Ok(s) => s,
             Err(e) => return (Err(e), None),
         };
-        if let Some(pool) = &setup.ctx.networks {
-            job.set_networks(pool.clone());
+        if !req.networks.is_empty() {
+            job.set_networks(setup.ctx.networks.clone());
         }
         if may_restart && one_piece.is_none() {
             setup
@@ -256,6 +258,11 @@ pub(crate) async fn run(
             one_piece.is_some(),
         )
         .await;
+        // A restart constructs a new pool. Stop the old one before the next setup,
+        // even if the job or background mirror checks still reference it.
+        if let Some(pool) = &setup.ctx.networks {
+            pool.shutdown().await;
+        }
         // The server sends this file only from its start: every connection after the first
         // got the whole file instead of its part. Start over with one connection reading to
         // the end, unless much was downloaded already (that stays, for a later resume).
@@ -272,6 +279,10 @@ pub(crate) async fn run(
                 reason: "the server sends this file only in one piece; starting over with one connection"
                     .into(),
             });
+            if setup.ctx.networks.is_none() {
+                // Preserve the original proxy/default route decision and log it only once.
+                req.networks.clear();
+            }
             setup.writer.discard().await;
             let _ = std::fs::remove_file(&setup.prepared_paths.part);
             one_piece = Some(setup.prepared_paths.final_path.clone());
@@ -453,31 +464,12 @@ async fn setup(
             // A link that expires within minutes is read in one request from the start (#199).
             let short_lived = super::expires_soon(&req.url) || single;
             let first_chunk = (!short_lived).then_some(min_request);
-            // A network can be plugged in without internet (a cable with no uplink, a phone
-            // without signal). Try each one once before retrying the first.
-            let mut probed = None;
-            if let Some(pool) = &ctx.networks {
-                for n in 0..pool.count() {
-                    if n > 0 {
-                        fetcher = HttpFetcher::new(ctx.clone(), n as u32);
-                    }
-                    let result = tokio::select! {
-                        r = fetcher.probe(first_chunk, use_ranges) => r,
-                        _ = job.stop.cancelled() => return Err(stopped_error(job)),
-                    };
-                    match result {
-                        Ok(p) => {
-                            probed = Some(p);
-                            break;
-                        }
-                        Err(e) => tracing::warn!(error = %e.error, network = n, "probe failed"),
-                    }
-                }
-            }
-            let probe = (match probed {
-                Some(p) => Ok(p),
-                None => with_retries!(job, max_retries, fetcher.probe(first_chunk, use_ranges)),
-            })
+            let probe = with_retries!(
+                job,
+                max_retries,
+                fetcher,
+                fetcher.probe(first_chunk, use_ranges)
+            )
             .map_err(|e| match e {
                 // Refused at once: it ran out before the download started.
                 EngineError::Http { status: 403 | 410 } if short_lived => EngineError::LinkExpired,
@@ -651,6 +643,7 @@ async fn setup_resume(
             let (stream, mut info) = with_retries!(
                 job,
                 max_retries,
+                fetcher,
                 fetcher.open_validated(pos, Some(req_end), if_range.as_deref())
             )?;
             if let Some(name) = state.final_path.file_name() {
@@ -713,6 +706,7 @@ async fn verify_overlap(
     let (mut stream, _) = with_retries!(
         job,
         max_retries,
+        fetcher,
         fetcher.open_validated(from, Some(pos), None)
     )?;
     let mut remote = Vec::with_capacity(len as usize);
@@ -740,26 +734,13 @@ mod tests {
     use super::*;
     use crate::config::EngineConfig;
     use crate::engine::Engine;
+    use crate::net::loopback_interface;
     use crate::net::set_test_interfaces;
-    use crate::net::{NetworkAddress, NetworkInterface, NetworkKind};
+    use crate::request::ProxyConfig;
     use prism_testserver::{ServerConfig, TestServer, expected_sha256};
 
     const SIZE: u64 = 8 << 20;
     const SEED: u64 = 7;
-
-    fn loopback(id: &str, address: &str) -> NetworkInterface {
-        NetworkInterface {
-            id: id.into(),
-            name: id.into(),
-            display_name: id.into(),
-            kind: NetworkKind::Other,
-            index: 0,
-            addresses: vec![NetworkAddress {
-                address: address.parse().unwrap(),
-                prefix: Some(8),
-            }],
-        }
-    }
 
     struct RestoreInterfaces;
     impl Drop for RestoreInterfaces {
@@ -786,13 +767,130 @@ mod tests {
             .collect()
     }
 
+    // Only the IPv4 network can reach the IPv4-only test server.
+    fn two_families() -> RestoreInterfaces {
+        set_test_interfaces(Some(Ok(vec![
+            loopback_interface("v4", "127.0.0.1".parse().unwrap()),
+            loopback_interface("v6", "::1".parse().unwrap()),
+        ])));
+        RestoreInterfaces
+    }
+
+    #[tokio::test]
+    async fn failed_interface_discovery_uses_the_default_route() {
+        let _restore = RestoreInterfaces;
+        set_test_interfaces(Some(Err(std::io::ErrorKind::PermissionDenied)));
+        let server = TestServer::start(ServerConfig::default()).await.unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let url = Url::parse(&format!("{}/file/default.bin?size=64K", server.base_url())).unwrap();
+        let mut req = DownloadRequest::new(url, dir.path());
+        req.proxy = Some(ProxyConfig::None);
+        req.networks = vec!["missing".into()];
+        let engine = Engine::new(EngineConfig::default());
+        let handle = engine.start(req, None, Vec::new());
+        assert_eq!(handle.wait().await.unwrap().size, 64 * 1024);
+        assert!(handle.snapshot().networks.is_empty());
+    }
+
+    #[tokio::test]
+    async fn probe_remote_and_resume_use_the_next_working_network() {
+        let _restore = two_families();
+        let server = TestServer::start(ServerConfig::default()).await.unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let url = Url::parse(&format!(
+            "{}/file/resume.bin?size={SIZE}&seed={SEED}&throttle=8M&etag=0&lm=0",
+            server.base_url()
+        ))
+        .unwrap();
+        let mut req = DownloadRequest::new(url, dir.path());
+        req.proxy = Some(ProxyConfig::None);
+        req.networks = vec!["v6".into(), "v4".into()];
+        req.connections = 1;
+        req.max_retries = Some(0);
+        let engine = Engine::new(EngineConfig::default());
+        let info = engine.probe(&req).await.unwrap();
+        assert_eq!(info.size, Some(SIZE));
+        let mut remote = engine.remote_file(&req).unwrap();
+        let bytes = remote.read(0, 1024).await.unwrap();
+        assert_eq!(remote.new_reader().read(0, 1024).await.unwrap(), bytes);
+
+        let handle = engine.start(req.clone(), None, Vec::new());
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            while handle.snapshot().downloaded < 256 * 1024 {
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap();
+        let state = handle.pause().await.unwrap();
+        assert!(state.downloaded() > 0);
+        let resumed = engine.start(req, Some(state), Vec::new());
+        let done = resumed.wait().await.unwrap();
+        assert_eq!(sha256_file(&done.path), expected_sha256(SEED, SIZE));
+        let views = resumed.snapshot().networks;
+        assert_eq!(views.len(), 2);
+        assert_eq!(views[0].id, "v6");
+        assert_eq!(views[0].downloaded, 0);
+        assert!(views[1].downloaded > 0);
+    }
+
+    #[tokio::test]
+    async fn failed_probes_retry_on_the_first_network() {
+        let _restore = two_families();
+        let server = TestServer::start(ServerConfig::default()).await.unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let url = Url::parse(&format!("{}/status/503", server.base_url())).unwrap();
+        let mut req = DownloadRequest::new(url, dir.path());
+        req.proxy = Some(ProxyConfig::None);
+        req.networks = vec!["v4".into(), "v6".into()];
+        req.max_retries = Some(1);
+        let engine = Engine::new(EngineConfig::default());
+        let handle = engine.start(req, None, Vec::new());
+        // Only the first network can reach the server. It sees the initial
+        // probe and both attempts of the ordinary retry loop.
+        assert!(matches!(
+            handle.wait().await,
+            Err(EngineError::Http { status: 503 })
+        ));
+        assert_eq!(server.stats().requests.len(), 3);
+    }
+
+    #[tokio::test]
+    async fn dead_network_does_not_teach_a_host_limit() {
+        let _restore = two_families();
+        let server = TestServer::start(ServerConfig::default()).await.unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let url = Url::parse(&format!(
+            "{}/file/limit.bin?size={SIZE}&seed={SEED}&throttle=4M",
+            server.base_url()
+        ))
+        .unwrap();
+        let mut req = DownloadRequest::new(url, dir.path());
+        req.proxy = Some(ProxyConfig::None);
+        req.networks = vec!["v4".into(), "v6".into()];
+        req.connections = 2;
+        req.max_retries = Some(1);
+        let engine = Engine::new(EngineConfig::default());
+        let handle = engine.start(req, None, Vec::new());
+        let done = handle.wait().await.unwrap();
+        assert_eq!(done.size, SIZE);
+        assert_eq!(handle.snapshot().networks.len(), 2);
+        let mut events = handle.events();
+        assert!(
+            std::iter::from_fn(|| events.try_recv().ok())
+                .any(|e| matches!(e, DownloadEvent::Retrying { .. }))
+        );
+        assert!(engine.host_limits().is_empty());
+    }
+
+    #[cfg(not(target_os = "macos"))]
     #[tokio::test]
     async fn a_download_spreads_over_two_networks() {
         let _restore = RestoreInterfaces;
-        set_test_interfaces(Some(vec![
-            loopback("lo-a", "127.0.0.1"),
-            loopback("lo-b", "127.0.0.2"),
-        ]));
+        set_test_interfaces(Some(Ok(vec![
+            loopback_interface("lo-a", "127.0.0.1".parse().unwrap()),
+            loopback_interface("lo-b", "127.0.0.2".parse().unwrap()),
+        ])));
         let server = TestServer::start(ServerConfig::default()).await.unwrap();
         let dir = tempfile::tempdir().unwrap();
 
@@ -802,6 +900,7 @@ mod tests {
         ))
         .unwrap();
         let mut req = DownloadRequest::new(url, dir.path());
+        req.proxy = Some(ProxyConfig::None);
         req.connections = 8;
         req.networks = vec!["lo-a".into(), "lo-b".into()];
 

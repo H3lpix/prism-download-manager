@@ -2,7 +2,7 @@
 
 #[cfg(windows)]
 mod imp {
-    use std::ffi::c_void;
+    use std::ffi::{CStr, c_void};
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
     use std::ptr;
 
@@ -121,9 +121,13 @@ mod imp {
                 continue;
             }
             let name = unsafe { wide(a.FriendlyName) };
-            if name.is_empty() {
+            if name.is_empty() || a.AdapterName.is_null() {
                 continue;
             }
+            // AdapterName is the stable GUID, independent of the user-editable FriendlyName.
+            let id = unsafe { CStr::from_ptr(a.AdapterName.cast()) }
+                .to_string_lossy()
+                .into_owned();
             let description = unsafe { wide(a.Description) };
             let kind = if a.IfType == IF_TYPE_IEEE80211 {
                 NetworkKind::Wifi
@@ -137,7 +141,7 @@ mod imp {
                 classify_name(&name)
             };
             out.push(NetworkInterface {
-                id: name.clone(),
+                id,
                 name: name.clone(),
                 display_name: name,
                 kind,

@@ -180,12 +180,8 @@ impl Engine {
                 let mut f = http::fetcher::HttpFetcher::new(ctx, 0);
                 let (min_request, _) = self.inner.request_sizes(req.max_request_size);
                 let probe = f
-                    .probe(
-                        Some(min_request),
-                        req.method == crate::request::HttpMethod::Get,
-                    )
-                    .await
-                    .map_err(|e| e.error)?;
+                    .probe_networks(min_request, req.method == crate::request::HttpMethod::Get)
+                    .await?;
                 let mut info = probe.info;
                 if let Some(name) = req
                     .destination

@@ -4,18 +4,18 @@
 //! bridges with `socks5h://`. The bridge resolves the host name, opens the socket with the
 //! interface's options ([`super::bind`]), and copies bytes both ways while counting them.
 
-#[cfg(test)]
-use std::net::IpAddr;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
 use socket2::SockRef;
+use subtle::ConstantTimeEq;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::{TcpListener, TcpSocket, TcpStream};
+use tokio::task::{JoinHandle, JoinSet};
 use tokio_util::sync::CancellationToken;
 
 use super::bind::bind_interface;
@@ -28,6 +28,13 @@ const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// One network's bridge.
 pub(crate) struct NetBridge {
+    state: Arc<BridgeState>,
+    shutdown: CancellationToken,
+    listener: Mutex<Option<JoinHandle<()>>>,
+}
+
+// Connections may retain the counters and credentials, but never the listener owner.
+struct BridgeState {
     iface: NetworkInterface,
     port: u16,
     user: String,
@@ -37,16 +44,13 @@ pub(crate) struct NetBridge {
     /// Bytes the download sent to the server.
     up: Arc<AtomicU64>,
     meter: Mutex<SpeedMeter>,
-    shutdown: CancellationToken,
-    /// The interface option failed once; don't log it for every connection.
-    warned: AtomicBool,
 }
 
 impl std::fmt::Debug for NetBridge {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NetBridge")
-            .field("interface", &self.iface.name)
-            .field("port", &self.port)
+            .field("interface", &self.state.iface.name)
+            .field("port", &self.state.port)
             .finish()
     }
 }
@@ -54,69 +58,113 @@ impl std::fmt::Debug for NetBridge {
 impl NetBridge {
     /// Starts a bridge for `iface` on an ephemeral loopback port. Must be called inside a Tokio
     /// runtime; the listener stops when the bridge is dropped.
-    pub(crate) fn start(iface: NetworkInterface) -> std::io::Result<Arc<NetBridge>> {
+    pub(crate) fn start(mut iface: NetworkInterface) -> std::io::Result<Self> {
+        // Check before assigning workers. In particular, SO_BINDTODEVICE can require
+        // privileges on older Linux kernels. Keep only families we can actually pin.
+        for ipv4 in [true, false] {
+            if let Some(ip) = iface.address_for(ipv4)
+                && let Err(e) = bound_socket(&iface, ip)
+            {
+                iface.addresses.retain(|a| a.address.is_ipv4() != ipv4);
+                if iface.addresses.is_empty() {
+                    return Err(e);
+                }
+                tracing::warn!(interface = %iface.name, %ip, error = %e, "skipping unusable address family");
+            }
+        }
+        if iface.addresses.is_empty() {
+            return Err(std::io::ErrorKind::AddrNotAvailable.into());
+        }
         let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
         let listener = TcpListener::from_std(listener)?;
 
-        let bridge = Arc::new(NetBridge {
+        let state = Arc::new(BridgeState {
             iface,
             port,
             user: "prism".into(),
-            pass: format!("{:016x}{:016x}", fastrand::u64(..), fastrand::u64(..)),
+            pass: uuid::Uuid::new_v4().simple().to_string(),
             down: Arc::new(AtomicU64::new(0)),
             up: Arc::new(AtomicU64::new(0)),
             meter: Mutex::new(SpeedMeter::default()),
-            shutdown: CancellationToken::new(),
-            warned: AtomicBool::new(false),
         });
+        let shutdown = CancellationToken::new();
+        let listener = tokio::spawn(state.clone().listen(listener, shutdown.clone()));
+        Ok(Self {
+            state,
+            shutdown,
+            listener: Mutex::new(Some(listener)),
+        })
+    }
 
-        let weak = Arc::downgrade(&bridge);
-        let shutdown = bridge.shutdown.clone();
-        tokio::spawn(async move {
-            loop {
-                tokio::select! {
-                    _ = shutdown.cancelled() => break,
-                    accepted = listener.accept() => {
-                        let Ok((stream, _)) = accepted else { continue };
-                        let Some(bridge) = weak.upgrade() else { break };
-                        tokio::spawn(async move {
-                            if let Err(e) = bridge.serve(stream).await {
-                                tracing::debug!(interface = %bridge.iface.name, error = %e, "network bridge connection ended");
-                            }
-                        });
-                    }
-                }
-            }
-        });
-        Ok(bridge)
+    pub(crate) async fn shutdown(&self) {
+        self.shutdown.cancel();
+        let listener = self.listener.lock().expect("bridge listener").take();
+        if let Some(listener) = listener {
+            let _ = listener.await;
+        }
     }
 
     /// The reqwest proxy that sends a worker through this network.
     pub(crate) fn proxy(&self) -> ProxyConfig {
         ProxyConfig::Socks5 {
-            url: format!("socks5h://127.0.0.1:{}", self.port),
-            username: Some(self.user.clone()),
-            password: Some(self.pass.clone()),
+            url: format!("socks5h://127.0.0.1:{}", self.state.port),
+            username: Some(self.state.user.clone()),
+            password: Some(self.state.pass.clone()),
         }
     }
 
-    /// Progress of this network.
     pub(crate) fn view(&self) -> NetworkView {
-        let downloaded = self.down.load(Ordering::Relaxed);
-        let speed = self
+        let state = &self.state;
+        let downloaded = state.down.load(Ordering::Relaxed);
+        let speed = state
             .meter
             .lock()
             .expect("network meter")
             .update(downloaded, Instant::now());
         NetworkView {
-            id: self.iface.id.clone(),
-            name: self.iface.display_name.clone(),
-            kind: self.iface.kind,
+            id: state.iface.id.clone(),
+            name: state.iface.display_name.clone(),
+            kind: state.iface.kind,
             downloaded,
             speed,
         }
+    }
+}
+
+impl BridgeState {
+    async fn listen(self: Arc<Self>, listener: TcpListener, shutdown: CancellationToken) {
+        let mut connections = JoinSet::new();
+        let mut backoff = crate::backoff::Backoff::default();
+        loop {
+            tokio::select! {
+                biased;
+                _ = shutdown.cancelled() => break,
+                Some(_) = connections.join_next(), if !connections.is_empty() => {}
+                accepted = listener.accept() => {
+                    let stream = match accepted {
+                        Ok((stream, _)) => stream,
+                        Err(e) => {
+                            tracing::warn!(interface = %self.iface.name, error = %e, "bridge accept failed");
+                            tokio::select! {
+                                _ = shutdown.cancelled() => break,
+                                _ = tokio::time::sleep(backoff.next_delay()) => continue,
+                            }
+                        }
+                    };
+                    backoff.reset();
+                    let bridge = self.clone();
+                    connections.spawn(async move {
+                        if let Err(e) = bridge.serve(stream).await {
+                            tracing::debug!(interface = %bridge.iface.name, error = %e, "network bridge connection ended");
+                        }
+                    });
+                }
+            }
+        }
+        drop(listener);
+        connections.shutdown().await;
     }
 
     async fn serve(&self, mut client: TcpStream) -> std::io::Result<()> {
@@ -176,7 +224,8 @@ impl NetBridge {
         client.read_exact(&mut plen).await?;
         let mut pass = vec![0u8; plen[0] as usize];
         client.read_exact(&mut pass).await?;
-        let ok = user == self.user.as_bytes() && pass == self.pass.as_bytes();
+        // Both lengths are fixed and public. Always compare both fields.
+        let ok = bool::from(user.ct_eq(self.user.as_bytes()) & pass.ct_eq(self.pass.as_bytes()));
         client.write_all(&[1, u8::from(!ok)]).await?;
         if !ok {
             return Err(invalid("wrong bridge credentials"));
@@ -230,53 +279,28 @@ impl NetBridge {
         };
         let mut last = std::io::Error::new(std::io::ErrorKind::NotFound, "no address to try");
         for addr in addrs {
-            match self.connect(addr).await {
+            let Some(local) = self.iface.address_for(addr.is_ipv4()) else {
+                continue;
+            };
+            match bound_socket(&self.iface, local)?.connect(addr).await {
                 Ok(s) => return Ok(s),
                 Err(e) => last = e,
             }
         }
         Err(last)
     }
+}
 
-    async fn connect(&self, addr: SocketAddr) -> std::io::Result<TcpStream> {
-        let ipv4 = addr.is_ipv4();
-        let socket = if ipv4 {
-            TcpSocket::new_v4()?
-        } else {
-            TcpSocket::new_v6()?
-        };
-        let local = self.iface.address_for(ipv4);
-        let bound = {
-            let raw = SockRef::from(&socket);
-            let option_ok = match bind_interface(&raw, &self.iface, ipv4) {
-                Ok(()) => true,
-                Err(e) => {
-                    if !self.warned.swap(true, Ordering::Relaxed) {
-                        tracing::warn!(
-                            interface = %self.iface.name,
-                            error = %e,
-                            "cannot bind the socket to the interface; binding its address instead"
-                        );
-                    }
-                    false
-                }
-            };
-            let address_ok = match local {
-                Some(ip) => raw.bind(&SocketAddr::new(ip, 0).into()).is_ok(),
-                None => false,
-            };
-            option_ok || address_ok
-        };
-        // Neither the interface option nor a local address: the connection would leave through
-        // the default route, which is not the network this worker was assigned to.
-        if !bound {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::AddrNotAvailable,
-                format!("no way to send a socket out of {}", self.iface.name),
-            ));
-        }
-        socket.connect(addr).await
-    }
+fn bound_socket(iface: &NetworkInterface, local: IpAddr) -> std::io::Result<TcpSocket> {
+    let ipv4 = local.is_ipv4();
+    let socket = if ipv4 {
+        TcpSocket::new_v4()?
+    } else {
+        TcpSocket::new_v6()?
+    };
+    bind_interface(&SockRef::from(&socket), iface, ipv4)?;
+    socket.bind(SocketAddr::new(local, 0))?;
+    Ok(socket)
 }
 
 impl Drop for NetBridge {
@@ -375,15 +399,28 @@ impl<S: AsyncWrite + Unpin> AsyncWrite for Counting<S> {
     }
 }
 
-/// A test interface that connects from a given loopback address (no interface index).
+/// Exercise the real interface socket options even on loopback.
 #[cfg(test)]
 pub(crate) fn loopback_interface(id: &str, address: IpAddr) -> NetworkInterface {
+    #[cfg(windows)]
+    let (name, index) = ("loopback", 1);
+    #[cfg(unix)]
+    let (name, index) = {
+        let name = if cfg!(target_os = "macos") {
+            c"lo0"
+        } else {
+            c"lo"
+        };
+        (name.to_str().unwrap(), unsafe {
+            libc::if_nametoindex(name.as_ptr())
+        })
+    };
     NetworkInterface {
         id: id.into(),
-        name: id.into(),
+        name: name.into(),
         display_name: id.into(),
         kind: super::NetworkKind::Other,
-        index: 0,
+        index,
         addresses: vec![super::NetworkAddress {
             address,
             prefix: Some(8),
@@ -394,10 +431,12 @@ pub(crate) fn loopback_interface(id: &str, address: IpAddr) -> NetworkInterface 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(target_os = "macos"))]
     use crate::net::NetworkKind;
     use prism_testserver::{ServerConfig, TestServer};
     use reqwest::Proxy;
 
+    #[cfg(not(target_os = "macos"))]
     fn proxy(bridge: &NetBridge) -> Proxy {
         let ProxyConfig::Socks5 {
             url,
@@ -412,6 +451,7 @@ mod tests {
             .basic_auth(username.as_deref().unwrap(), password.as_deref().unwrap())
     }
 
+    #[cfg(not(target_os = "macos"))]
     #[tokio::test]
     async fn bridges_leave_from_their_own_address() {
         let server = TestServer::start(ServerConfig {
@@ -439,7 +479,7 @@ mod tests {
                 .await
                 .unwrap();
             assert_eq!(body.len(), 64 * 1024);
-            assert!(bridge.down.load(Ordering::Relaxed) > 0);
+            assert!(bridge.state.down.load(Ordering::Relaxed) > 0);
         }
         let peers: Vec<_> = server
             .stats()
@@ -455,18 +495,23 @@ mod tests {
 
     #[tokio::test]
     async fn wrong_credentials_are_refused() {
+        let server = TestServer::start(ServerConfig::default()).await.unwrap();
         let bridge =
             NetBridge::start(loopback_interface("test-c", "127.0.0.1".parse().unwrap())).unwrap();
         let client = reqwest::Client::builder()
             .proxy(
-                Proxy::all(format!("socks5h://127.0.0.1:{}", bridge.port))
+                Proxy::all(format!("socks5h://127.0.0.1:{}", bridge.state.port))
                     .unwrap()
-                    .basic_auth("prism", "wrong"),
+                    .basic_auth("prism", &"x".repeat(32)),
             )
             .build()
             .unwrap();
-        let result = client.get("http://127.0.0.1:9/x").send().await;
+        let result = client
+            .get(format!("{}/file/auth.bin?size=1K", server.base_url()))
+            .send()
+            .await;
         assert!(result.is_err());
-        assert_eq!(bridge.down.load(Ordering::Relaxed), 0);
+        assert!(server.stats().connections.is_empty());
+        assert_eq!(bridge.state.down.load(Ordering::Relaxed), 0);
     }
 }

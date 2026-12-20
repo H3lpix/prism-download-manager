@@ -109,7 +109,7 @@ pub(crate) fn error_chain(e: &dyn std::error::Error) -> String {
 /// Prism's own name, for servers that refuse a browser's.
 const OWN_NAME: &str = concat!("Prism/", env!("CARGO_PKG_VERSION"));
 
-fn map_send_error(e: reqwest::Error) -> FetchError {
+fn map_send_error(e: reqwest::Error, bridged: bool) -> FetchError {
     if e.is_timeout() {
         FetchError::transient(EngineError::Timeout)
     } else if e.is_redirect() {
@@ -121,6 +121,10 @@ fn map_send_error(e: reqwest::Error) -> FetchError {
         FetchError::fatal(EngineError::InvalidUrl {
             message: error_chain(&e),
         })
+    } else if bridged {
+        // A SOCKS handshake, interface failure or local reset can look just like
+        // a server refusal. Only explicit HTTP responses can establish a limit here.
+        FetchError::transient(EngineError::network(error_chain(&e)))
     } else {
         // Refused/reset while connecting or before the response: possibly a connection limit,
         // possibly a dropped connection (the worker decides).
@@ -149,6 +153,22 @@ impl HttpFetcher {
             client,
             ntlm_ready: false,
         }
+    }
+
+    pub(crate) fn network_count(&self) -> usize {
+        self.ctx.networks.as_ref().map_or(0, |pool| pool.count())
+    }
+
+    /// Keep a working connection for subsequent reads. If all networks fail,
+    /// restore the first selection before the caller's normal retry loop.
+    pub(crate) fn advance_network(&mut self, remaining: usize, failure: &FetchError) {
+        tracing::warn!(network = self.worker, error = %failure.error, "network request failed");
+        let next = if remaining == 0 {
+            0
+        } else {
+            (self.worker + 1) % self.network_count() as u32
+        };
+        *self = Self::new(self.ctx.clone(), next);
     }
 
     fn request(
@@ -287,7 +307,7 @@ impl HttpFetcher {
                         self.ctx.own_name.store(true, Ordering::Relaxed);
                         continue;
                     }
-                    Err(e) => return Err(map_send_error(e)),
+                    Err(e) => return Err(map_send_error(e, self.ctx.networks.is_some())),
                 }
             };
             if own_site
@@ -346,7 +366,7 @@ impl HttpFetcher {
             .request(client, url, range, if_range, Some(negotiate))
             .send()
             .await
-            .map_err(map_send_error)?;
+            .map_err(|e| map_send_error(e, self.ctx.networks.is_some()))?;
         if r1.status() != StatusCode::UNAUTHORIZED {
             return Ok(r1);
         }
@@ -368,7 +388,26 @@ impl HttpFetcher {
         self.request(client, url, range, if_range, Some(authenticate))
             .send()
             .await
-            .map_err(map_send_error)
+            .map_err(|e| map_send_error(e, self.ctx.networks.is_some()))
+    }
+
+    /// Standalone probes have no retry budget, but can try every selected interface.
+    pub(crate) async fn probe_networks(
+        &mut self,
+        first_chunk: u64,
+        use_ranges: bool,
+    ) -> Result<Probe, EngineError> {
+        let mut remaining = self.network_count();
+        loop {
+            match self.probe(Some(first_chunk), use_ranges).await {
+                Ok(p) => return Ok(p),
+                Err(e) if remaining > 1 => {
+                    remaining -= 1;
+                    self.advance_network(remaining, &e);
+                }
+                Err(e) => return Err(e.error),
+            }
+        }
     }
 
     /// First request of a fresh download: `GET Range: bytes=0-<first_chunk-1>`, `bytes=0-` for
